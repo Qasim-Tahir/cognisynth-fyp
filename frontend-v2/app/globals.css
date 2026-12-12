@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. This is the only file that may contain hex colours.
+ *
+ * The look is a reviewer's marked-up copy of a paper: a white sheet on a cool grey desk,
+ * graphite text, blue-black ink for links and actions. Two marks carry meaning and are used
+ * for nothing else:
+ *   --mark    highlighter yellow: text backed by a cited passage (citation chips, matches);
+ *   --danger  proof red: unverified numbers and errors.
+ *
+ * "Paper" is the light scheme, "Ink" the dark one. By default the page follows the system's
+ * prefers-color-scheme; the theme switch sets `data-theme="light" | "dark"` on <html> to force
+ * one (lib/theme.ts). `.theme-ink` forces ink on a subtree (the knowledge graph's viewing well).
+ * Contrast ratios (WCAG 2.x) are against --surface, then --background; all text pairs are
+ * at least 4.5:1 in both schemes.
+ */
+:root {
+  --background: #e6e9ed; /* the desk */
+  --surface: #fdfdfc; /* the sheet */
+  --surface-2: #f1f3f5; /* tables heads, raised rows */
+  --border: #c9cfd6; /* 1.54:1, a rule, never text */
+  --foreground: #1f2328; /* graphite, 15.52 / 12.97 */
+  --muted: #4d5560; /* 7.41 / 6.19 */
+  --subtle: #5f6873; /* 5.55 / 4.64 */
+  --accent: #2a45b0; /* ink, 8.01 / 6.69 */
+  --accent-foreground: #ffffff; /* 8.15 on accent */
+  --mark: #f3de4a; /* highlighter: a background behind --mark-foreground */
+  --mark-edge: #c4ab1c; /* the highlighter's darker stroke edge */
+  --mark-foreground: #1f2328; /* 11.55 on mark */
+  --ok: #1c6b42; /* 6.39 / 5.34 */
+  --warn: #8a5000; /* 6.39 / 5.34 */
+  --danger: #b42318; /* 6.46 / 5.40 */
+  color-scheme: light;
+}
+
+/* Ink, when the system prefers dark and the reader hasn't chosen light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #10141b;
+    --surface: #181d26;
+    --surface-2: #212834;
+    --border: #343d4c; /* 1.54:1 */
+    --foreground: #e3e7ed; /* 13.62 / 14.87 */
+    --muted: #aeb7c3; /* 8.34 / 9.11 */
+    --subtle: #939dab; /* 6.16 / 6.72 */
+    --accent: #9cb1ff; /* 8.17 / 8.92 */
+    --accent-foreground: #10141b; /* 8.92 on accent */
+    --mark-edge: #f3de4a;
+    --ok: #6fd3a0; /* 9.26 / 10.11 */
+    --warn: #f2c14e; /* 10.07 / 11.00 */
+    --danger: #ff8a7f; /* 7.40 / 8.08 */
+    color-scheme: dark;
+  }
+}
+
+/* Ink, when the reader chose dark, and always in the graph's viewing well (same values). */
+:root[data-theme="dark"],
+.theme-ink {
+  --background: #10141b;
+  --surface: #181d26;
+  --surface-2: #212834;
+  --border: #343d4c;
+  --foreground: #e3e7ed;
+  --muted: #aeb7c3;
+  --subtle: #939dab;
+  --accent: #9cb1ff;
+  --accent-foreground: #10141b;
+  --mark-edge: #f3de4a;
+  --ok: #6fd3a0;
+  --warn: #f2c14e;
+  --danger: #ff8a7f;
+  color-scheme: dark;
+  color: var(--foreground);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-mark: var(--mark);
+  --color-mark-edge: var(--mark-edge);
+  --color-mark-foreground: var(--mark-foreground);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  /* A slip of paper lifted off the sheet (popovers, the lightbox). */
+  --shadow-slip: 0 12px 32px -12px rgb(16 20 27 / 0.45);
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-text), "STIX Two Text", Georgia, serif;
+  --font-mono: var(--font-ids), ui-monospace, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "kern", "liga";
+}
+
+@layer base {
+  /* Keyboard focus is always visible. In the base layer, so a utility can still override it. */
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--mark);
+    color: var(--mark-foreground);
+  }
+}
+
+/*
+ * The highlighter stroke: a flat yellow band with a darker lower edge, slightly short of the
+ * line box so it reads as a pen mark rather than a pill. `box-decoration-break` keeps the
+ * stroke on every line when the marked text wraps.
+ */
+@utility highlight {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 12%,
+    var(--mark) 12%,
+    var(--mark) 88%,
+    var(--mark-edge) 88%,
+    var(--mark-edge) 100%
+  );
+  color: var(--mark-foreground);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--subtle);
+}
+
+/* The landing page's one orchestrated moment: the highlighter drawn across the claim. */
+@keyframes highlighter-draw {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+/*
+ * The text keeps the page colour until the stroke is about half across, then switches in one
+ * step: a gradual fade would pass through unreadable mid-tones on ink (graphite on ink vanishes).
+ */
+@keyframes highlighter-ink {
+  from {
+    color: var(--foreground);
+  }
+  to {
+    color: var(--mark-foreground);
+  }
+}
+
+.highlight-draw {
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation:
+    highlighter-draw 900ms cubic-bezier(0.6, 0, 0.3, 1) 400ms both,
+    highlighter-ink 500ms steps(1, end) 400ms both;
+}
+
+.highlight-draw-late {
+  animation-delay: 1300ms, 1300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

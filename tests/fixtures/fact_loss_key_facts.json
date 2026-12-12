@@ -1,0 +1,9 @@
+{
+  "_note": "Synthetic key-fact checklists in the outputs/<run>/key_facts.json format (one list per paper).",
+  "foonet": [
+    "FooNet reaches 97.3% precision on Fox",
+    "A forgetting mechanism blurs older context images",
+    {"text": "FooEncoder with a 16x token compressor", "field": "architecture"}
+  ],
+  "barnet": ["BarNet uses 12 layers"]
+}

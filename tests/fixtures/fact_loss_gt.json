@@ -1,0 +1,22 @@
+{
+  "Architecture": {
+    "encoder": "FooEncoder with a 16x token compressor",
+    "decoder": "3B mixture-of-experts decoder with 570M activated parameters",
+    "custom_components": ["SAM-base window attention", "Dynamic resolution tiling", "unspecified"]
+  },
+  "Training_Hyperparameters": {
+    "optimizer": "AdamW",
+    "epochs": null,
+    "advanced_techniques": []
+  },
+  "Methodology_Techniques": ["Forgetting mechanism"],
+  "Datasets_and_Metrics": [
+    {"dataset_name": "Fox", "metrics_found": "precision 97.3%; precision 60% at 20x compression; precision 45.1% at 40x compression", "type": "evaluation"}
+  ],
+  "Training_Data": [
+    {"dataset_name": "DocBank", "metrics_found": "1M pages", "type": "training"}
+  ],
+  "Comparisons": [
+    {"target_model": "FooNet", "baseline_model": "GOT-OCR2.0", "benchmark": "Fox", "metric": "unspecified", "score": null, "reported_by": "AUTHOR_CLAIMED"}
+  ]
+}

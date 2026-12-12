@@ -1,0 +1,350 @@
+{
+ "_source": "outputs/fyp207_replay/replay.py (2026-11-21): per field, fact_load from the saved run's FACT PLAN and CHECKLIST; plan1_limit = plan/1 max_words (null: no limits) and saved_words = the saved answer's words; reference_facts = the field's ground-truth facts (required + optional), for measuring only.",
+ "runs": {
+  "attention_gemini": {
+   "abstract": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 113,
+    "reference_facts": 0
+   },
+   "problem": {
+    "load": 5,
+    "plan1_limit": 120,
+    "plan1_words": 84,
+    "reference_facts": 3
+   },
+   "approach": {
+    "load": 12,
+    "plan1_limit": 130,
+    "plan1_words": 124,
+    "reference_facts": 9
+   },
+   "architecture": {
+    "load": 20,
+    "plan1_limit": 256,
+    "plan1_words": 223,
+    "reference_facts": 10
+   },
+   "training": {
+    "load": 16,
+    "plan1_limit": 256,
+    "plan1_words": 178,
+    "reference_facts": 6
+   },
+   "evaluation": {
+    "load": 10,
+    "plan1_limit": 170,
+    "plan1_words": 152,
+    "reference_facts": 7
+   },
+   "results": {
+    "load": 14,
+    "plan1_limit": 260,
+    "plan1_words": 216,
+    "reference_facts": 6
+   },
+   "comparisons": {
+    "load": 14,
+    "plan1_limit": 260,
+    "plan1_words": 323,
+    "reference_facts": 8
+   },
+   "contributions": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 147,
+    "reference_facts": 2
+   },
+   "implications": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 61,
+    "reference_facts": 3
+   },
+   "conclusion": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 92,
+    "reference_facts": 1
+   }
+  },
+  "attention_sonnet": {
+   "abstract": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 186,
+    "reference_facts": 0
+   },
+   "problem": {
+    "load": 5,
+    "plan1_limit": 120,
+    "plan1_words": 83,
+    "reference_facts": 3
+   },
+   "approach": {
+    "load": 12,
+    "plan1_limit": 130,
+    "plan1_words": 109,
+    "reference_facts": 9
+   },
+   "architecture": {
+    "load": 20,
+    "plan1_limit": 256,
+    "plan1_words": 241,
+    "reference_facts": 10
+   },
+   "training": {
+    "load": 16,
+    "plan1_limit": 256,
+    "plan1_words": 193,
+    "reference_facts": 6
+   },
+   "evaluation": {
+    "load": 10,
+    "plan1_limit": 170,
+    "plan1_words": 149,
+    "reference_facts": 7
+   },
+   "results": {
+    "load": 14,
+    "plan1_limit": 260,
+    "plan1_words": 240,
+    "reference_facts": 6
+   },
+   "comparisons": {
+    "load": 14,
+    "plan1_limit": 260,
+    "plan1_words": 253,
+    "reference_facts": 8
+   },
+   "contributions": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 215,
+    "reference_facts": 2
+   },
+   "implications": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 140,
+    "reference_facts": 3
+   },
+   "conclusion": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 154,
+    "reference_facts": 1
+   }
+  },
+  "lora": {
+   "abstract": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 111,
+    "reference_facts": 0
+   },
+   "problem": {
+    "load": 4,
+    "plan1_limit": 120,
+    "plan1_words": 82,
+    "reference_facts": 1
+   },
+   "approach": {
+    "load": 9,
+    "plan1_limit": 130,
+    "plan1_words": 113,
+    "reference_facts": 4
+   },
+   "architecture": {
+    "load": 9,
+    "plan1_limit": 150,
+    "plan1_words": 123,
+    "reference_facts": 4
+   },
+   "training": {
+    "load": 12,
+    "plan1_limit": 150,
+    "plan1_words": 84,
+    "reference_facts": 8
+   },
+   "evaluation": {
+    "load": 7,
+    "plan1_limit": 170,
+    "plan1_words": 115,
+    "reference_facts": 4
+   },
+   "results": {
+    "load": 30,
+    "plan1_limit": 260,
+    "plan1_words": 141,
+    "reference_facts": 21
+   },
+   "comparisons": {
+    "load": 10,
+    "plan1_limit": 202,
+    "plan1_words": 199,
+    "reference_facts": 6
+   },
+   "contributions": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 91,
+    "reference_facts": 1
+   },
+   "implications": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 114,
+    "reference_facts": 5
+   },
+   "conclusion": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 115,
+    "reference_facts": 0
+   }
+  },
+  "rag": {
+   "abstract": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 150,
+    "reference_facts": 1
+   },
+   "problem": {
+    "load": 3,
+    "plan1_limit": 120,
+    "plan1_words": 69,
+    "reference_facts": 3
+   },
+   "approach": {
+    "load": 7,
+    "plan1_limit": 130,
+    "plan1_words": 87,
+    "reference_facts": 5
+   },
+   "architecture": {
+    "load": 10,
+    "plan1_limit": 184,
+    "plan1_words": 120,
+    "reference_facts": 8
+   },
+   "training": {
+    "load": 4,
+    "plan1_limit": 150,
+    "plan1_words": 68,
+    "reference_facts": 7
+   },
+   "evaluation": {
+    "load": 16,
+    "plan1_limit": 256,
+    "plan1_words": 218,
+    "reference_facts": 9
+   },
+   "results": {
+    "load": 10,
+    "plan1_limit": 170,
+    "plan1_words": 115,
+    "reference_facts": 12
+   },
+   "comparisons": {
+    "load": 12,
+    "plan1_limit": 170,
+    "plan1_words": 173,
+    "reference_facts": 4
+   },
+   "contributions": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 159,
+    "reference_facts": 2
+   },
+   "implications": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 99,
+    "reference_facts": 2
+   },
+   "conclusion": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 82,
+    "reference_facts": 1
+   }
+  },
+  "paper2video": {
+   "abstract": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 166,
+    "reference_facts": 0
+   },
+   "problem": {
+    "load": 12,
+    "plan1_limit": 130,
+    "plan1_words": 194,
+    "reference_facts": 5
+   },
+   "approach": {
+    "load": 9,
+    "plan1_limit": 130,
+    "plan1_words": 91,
+    "reference_facts": 6
+   },
+   "architecture": {
+    "load": 6,
+    "plan1_limit": 150,
+    "plan1_words": 122,
+    "reference_facts": 6
+   },
+   "training": {
+    "load": 6,
+    "plan1_limit": 150,
+    "plan1_words": 87,
+    "reference_facts": 0
+   },
+   "evaluation": {
+    "load": 7,
+    "plan1_limit": 170,
+    "plan1_words": 105,
+    "reference_facts": 15
+   },
+   "results": {
+    "load": 30,
+    "plan1_limit": 260,
+    "plan1_words": 274,
+    "reference_facts": 11
+   },
+   "comparisons": {
+    "load": 26,
+    "plan1_limit": 260,
+    "plan1_words": 398,
+    "reference_facts": 8
+   },
+   "contributions": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 154,
+    "reference_facts": 1
+   },
+   "implications": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 112,
+    "reference_facts": 1
+   },
+   "conclusion": {
+    "load": 2,
+    "plan1_limit": null,
+    "plan1_words": 75,
+    "reference_facts": 1
+   }
+  }
+ },
+ "sonnet_abstract": {
+  "field": "abstract",
+  "draft": "Dominant sequence transduction models rely on recurrent or convolutional encoder-decoder networks, and recurrence's sequential nature precludes parallelization within training examples, while convolutional models need more operations to relate distant positions [E2][E4][E6]. The paper proposes the Transformer, which dispenses with recurrence and convolutions and relies entirely on attention, using multi-head self-attention, feed-forward layers, and sinusoidal positional encodings to inject token order [E2][E8][G1][G2]. On WMT 2014 English-to-German, the big Transformer reaches 28.4 BLEU, beating previous best models including ensembles by more than 2.0 BLEU after 3.5 days on 8 P100 GPUs [E11]. On English-to-French, the abstract reports a new single-model state of the art of 41.8 BLEU after 3.5 days on eight GPUs, while the results section reports 41.0 BLEU for the big model, a different figure, with a training cost described as under one quarter of the previous state of the art's [E2][E11]. Ablations on newstest2013 show single-head attention is 0.9 BLEU worse than the best setting, reducing key size hurts quality, bigger models and dropout help, and learned positional embeddings give nearly identical results to sinusoids (25.7 BLEU) [E13][G7]. The authors also report that the model generalizes to English constituency parsing [E2].",
+  "size": 116
+ }
+}

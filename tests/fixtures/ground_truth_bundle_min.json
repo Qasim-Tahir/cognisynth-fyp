@@ -1,0 +1,75 @@
+{
+  "format": "cognisynth-ground-truth/1",
+  "paper": {
+    "slug": "foonet",
+    "title": "FooNet: a test paper",
+    "source_url": "https://example.org/foonet",
+    "version": "test:1",
+    "pdf_sha256": "95d7af897aeac1977e9719e58918557fa63c3c856fa40463f5029345d03da3b3",
+    "pdf_name": "foonet.pdf"
+  },
+  "review_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "Field_References": {
+    "problem": {
+      "required": [
+        {
+          "fact": "The authors identify the memory cost of dense attention as the obstacle to long inputs.",
+          "source": "PDF p.1 Section 1",
+          "id": "gt-001"
+        }
+      ],
+      "optional": []
+    },
+    "architecture": {
+      "required": [
+        {
+          "fact": "FooNet replaces dense attention with a two-stage sparse attention block.",
+          "source": "PDF p.3 Section 3.1",
+          "id": "gt-002"
+        },
+        {
+          "fact": "Each FooNet layer keeps 64 global tokens.",
+          "source": "PDF p.3 Section 3.1, Table 1",
+          "id": "gt-003"
+        }
+      ],
+      "optional": []
+    },
+    "training": {
+      "required": [
+        {
+          "fact": "FooNet is trained with AdamW at learning rate 3e-4 for 10 epochs.",
+          "source": "PDF p.5 Appendix A",
+          "id": "gt-004"
+        }
+      ],
+      "optional": [
+        {
+          "fact": "Warm-up lasts 500 steps.",
+          "source": "PDF p.5 Appendix A",
+          "id": "gt-005"
+        }
+      ]
+    },
+    "results": {
+      "required": [
+        {
+          "fact": "FooNet reaches 91.2 accuracy on Fox, against 89.0 for the dense baseline.",
+          "source": "PDF p.4 Table 2",
+          "id": "gt-006"
+        }
+      ],
+      "optional": []
+    },
+    "conclusion": {
+      "required": [
+        {
+          "fact": "The authors conclude that sparse attention keeps accuracy while cutting memory.",
+          "source": "PDF p.6 Section 6",
+          "id": "gt-007"
+        }
+      ],
+      "optional": []
+    }
+  }
+}

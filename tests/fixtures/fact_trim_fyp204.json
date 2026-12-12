@@ -1,0 +1,801 @@
+{
+ "_about": "FYP-204: two Attention (2026-11-18) fields whose kept draft the plan/1 length cap trimmed. draft: the kept writer call's text; plan: its FACT PLAN (fact_plan dicts); limits: writer_contract's; budget_left: summary_room for the field in that run (V2_SUMMARY_WORD_BUDGET 2090); saved_cut: the sentences the run's cap removed (summary_debug_v2.json trimmed_text); reference: the id of the eval/ground_truth/attention fact the cut sentence holds (the text stays in the untracked ground truth).",
+ "sonnet_architecture": {
+  "field": "architecture",
+  "draft": "The Transformer keeps the encoder-decoder structure: the encoder maps an input sequence of symbol representations to continuous representations z, and the decoder then generates the output symbols one element at a time [E1]. It builds both halves from stacked self-attention and point-wise, fully connected layers [E2]. Data first passes through learned embeddings, which share one weight matrix between the two embedding layers and the pre-softmax linear transformation [E13]. Positional encodings are then added at the bottoms of the stacks [E14].\n\nThe encoder is a stack of N = 6 identical layers, and each layer has multi-head self-attention plus a feed-forward network [E3]. Each sub-layer output is LayerNorm(x + Sublayer(x)), i.e. a residual connection followed by layer normalization, and all sub-layers and embeddings produce dmodel = 512 outputs [E3]. The decoder also has N = 6 identical layers and inserts a third sub-layer that performs multi-head attention over the encoder output [E4]. Its self-attention is masked so predictions depend only on earlier positions [E4].\n\nAttention is scaled dot-product: dot products of the query with all keys are divided by √dk and passed through softmax to weight the values [E7]. The scaling counteracts large dot products pushing softmax into regions with tiny gradients [E8]. Multi-head attention uses h = 8 parallel heads with dk = dv = 64 [E10]. It lets the model jointly attend to information from different representation subspaces [E9]. The feed-forward network has inner dimensionality dff = 2048 [E12].\n\nBecause the model has no recurrence or convolution, sinusoidal positional encodings supply order information [E14].",
+  "plan": [
+   {
+    "id": "F1",
+    "requirement": "sizes",
+    "priority": "required",
+    "eid": "E3",
+    "stage": "Encoder and Decoder Stacks",
+    "section": "3 Model Architecture > 3.1 Encoder and Decoder Stacks",
+    "subjects": [
+     "Encoder"
+    ],
+    "quantities": [
+     {
+      "value": "6",
+      "scale": "",
+      "unit": "layer",
+      "text": "6 identical layers",
+      "subject": ""
+     }
+    ],
+    "text": "Encoder: The encoder is composed of a stack of N = 6 identical layers.",
+    "also": [
+     "E4"
+    ],
+    "claim": null,
+    "conditions": []
+   },
+   {
+    "id": "F2",
+    "requirement": "connections",
+    "priority": "required",
+    "eid": "E2",
+    "stage": "Model Architecture",
+    "section": "3 Model Architecture",
+    "subjects": [
+     "Transformer"
+    ],
+    "quantities": [],
+    "text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively.",
+    "also": [
+     "E11"
+    ],
+    "claim": {
+     "kind": "connection",
+     "anchors": [
+      "Transformer",
+      "encoder",
+      "decoder"
+     ],
+     "cue": "sequence",
+     "keywords": [],
+     "need": 0
+    },
+    "conditions": []
+   },
+   {
+    "id": "F3",
+    "requirement": "roles",
+    "priority": "required",
+    "eid": "E1",
+    "stage": "Model Architecture",
+    "section": "3 Model Architecture",
+    "subjects": [],
+    "quantities": [],
+    "text": "Here, the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequence of continuous representations z = (z1, ..., zn).",
+    "also": [],
+    "claim": {
+     "kind": "role",
+     "anchors": [
+      "encoder"
+     ],
+     "cue": "",
+     "keywords": [
+      "sequence",
+      "symbol",
+      "representations",
+      "continuous"
+     ],
+     "need": 2
+    },
+    "conditions": []
+   },
+   {
+    "id": "F4",
+    "requirement": "mechanism",
+    "priority": "required",
+    "eid": "E3",
+    "stage": "Encoder and Decoder Stacks",
+    "section": "3 Model Architecture > 3.1 Encoder and Decoder Stacks",
+    "subjects": [],
+    "quantities": [],
+    "text": "We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1].",
+    "also": [
+     "E4"
+    ],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "mechanism",
+     "keywords": [
+      "residual",
+      "connection",
+      "around",
+      "sub-layers",
+      "followed",
+      "normalization"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F5",
+    "requirement": "sizes",
+    "priority": "required",
+    "eid": "E13",
+    "stage": "Embeddings and Softmax",
+    "section": "3 Model Architecture > 3.4 Embeddings and Softmax",
+    "subjects": [],
+    "quantities": [
+     {
+      "value": "2",
+      "scale": "",
+      "unit": "layer",
+      "text": "two embedding layers",
+      "subject": ""
+     }
+    ],
+    "text": "In our model, we share the same weight matrix between the two embedding layers and the pre-softmax linear transformation, similar to [30].",
+    "also": [],
+    "claim": null,
+    "conditions": []
+   },
+   {
+    "id": "F6",
+    "requirement": "connections",
+    "priority": "required",
+    "eid": "E3",
+    "stage": "Encoder and Decoder Stacks",
+    "section": "3 Model Architecture > 3.1 Encoder and Decoder Stacks",
+    "subjects": [
+     "LayerNorm",
+     "Sublayer"
+    ],
+    "quantities": [],
+    "text": "That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself.",
+    "also": [],
+    "claim": {
+     "kind": "connection",
+     "anchors": [
+      "LayerNorm",
+      "Sublayer"
+     ],
+     "cue": "sequence",
+     "keywords": [],
+     "need": 0
+    },
+    "conditions": []
+   },
+   {
+    "id": "F7",
+    "requirement": "roles",
+    "priority": "required",
+    "eid": "E1",
+    "stage": "Model Architecture",
+    "section": "3 Model Architecture",
+    "subjects": [
+     "Given"
+    ],
+    "quantities": [],
+    "text": "Given z, the decoder then generates an output sequence (y1, ..., ym) of symbols one element at a time.",
+    "also": [],
+    "claim": {
+     "kind": "role",
+     "anchors": [
+      "decoder"
+     ],
+     "cue": "",
+     "keywords": [
+      "output",
+      "sequence",
+      "symbols",
+      "element"
+     ],
+     "need": 2
+    },
+    "conditions": []
+   },
+   {
+    "id": "F8",
+    "requirement": "mechanism",
+    "priority": "required",
+    "eid": "E7",
+    "stage": "Scaled Dot-Product Attention",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.1 Scaled Dot-Product Attention",
+    "subjects": [],
+    "quantities": [],
+    "text": "We compute the dot products of the query with all keys, divide each by √dk, and apply a softmax function to obtain the weights on the values.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "mechanism",
+     "keywords": [
+      "query",
+      "divide",
+      "apply",
+      "softmax",
+      "obtain",
+      "weights"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F9",
+    "requirement": "connections",
+    "priority": "required",
+    "eid": "E4",
+    "stage": "Encoder and Decoder Stacks",
+    "section": "3 Model Architecture > 3.1 Encoder and Decoder Stacks",
+    "subjects": [],
+    "quantities": [],
+    "text": "In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack.",
+    "also": [
+     "E2",
+     "E11",
+     "E12"
+    ],
+    "claim": {
+     "kind": "connection",
+     "anchors": [
+      "encoder",
+      "decoder"
+     ],
+     "cue": "sequence",
+     "keywords": [],
+     "need": 0
+    },
+    "conditions": []
+   },
+   {
+    "id": "F10",
+    "requirement": "roles",
+    "priority": "required",
+    "eid": "E9",
+    "stage": "Multi-Head Attention",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.2 Multi-Head Attention",
+    "subjects": [
+     "Multi-head"
+    ],
+    "quantities": [],
+    "text": "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions.",
+    "also": [],
+    "claim": {
+     "kind": "role",
+     "anchors": [
+      "Multi-head"
+     ],
+     "cue": "",
+     "keywords": [
+      "information",
+      "different",
+      "representation",
+      "subspaces"
+     ],
+     "need": 2
+    },
+    "conditions": []
+   },
+   {
+    "id": "F11",
+    "requirement": "mechanism",
+    "priority": "required",
+    "eid": "E8",
+    "stage": "Scaled Dot-Product Attention",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.1 Scaled Dot-Product Attention",
+    "subjects": [],
+    "quantities": [],
+    "text": "To counteract this effect, we scale the dot products by 1 √dk .",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "mechanism",
+     "keywords": [
+      "counteract",
+      "effect",
+      "products"
+     ],
+     "need": 2
+    },
+    "conditions": []
+   },
+   {
+    "id": "F12",
+    "requirement": "connections",
+    "priority": "required",
+    "eid": "E11",
+    "stage": "Applications of Attention in our Model",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.3 Applications of Attention in our Model",
+    "subjects": [
+     "Transformer"
+    ],
+    "quantities": [],
+    "text": "The Transformer uses multi-head attention in three different ways:  In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and values come from the output of the encoder.",
+    "also": [
+     "E12",
+     "E2"
+    ],
+    "claim": {
+     "kind": "connection",
+     "anchors": [
+      "Transformer",
+      "encoder",
+      "decoder"
+     ],
+     "cue": "sequence",
+     "keywords": [],
+     "need": 0
+    },
+    "conditions": []
+   },
+   {
+    "id": "F13",
+    "requirement": "roles",
+    "priority": "optional",
+    "eid": "E11",
+    "stage": "Applications of Attention in our Model",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.3 Applications of Attention in our Model",
+    "subjects": [],
+    "quantities": [],
+    "text": "This allows every position in the decoder to attend over all positions in the input sequence.",
+    "also": [
+     "E14"
+    ],
+    "claim": {
+     "kind": "role",
+     "anchors": [
+      "decoder"
+     ],
+     "cue": "",
+     "keywords": [
+      "positions",
+      "input",
+      "sequence"
+     ],
+     "need": 2
+    },
+    "conditions": []
+   },
+   {
+    "id": "F14",
+    "requirement": "mechanism",
+    "priority": "optional",
+    "eid": "E9",
+    "stage": "Multi-Head Attention",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.2 Multi-Head Attention",
+    "subjects": [
+     "Instead"
+    ],
+    "quantities": [],
+    "text": "Instead of performing a single attention function with dmodel-dimensional keys, values and queries, we found it beneficial to linearly project the queries, keys and values h times with different, learned linear projections to dk, dk and dv dimensions, respecti",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "mechanism",
+     "keywords": [
+      "instead",
+      "performing",
+      "queries",
+      "project",
+      "times",
+      "projections"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F15",
+    "requirement": "connections",
+    "priority": "optional",
+    "eid": "E12",
+    "stage": "Position-wise Feed-Forward Networks",
+    "section": "3 Model Architecture > 3.3 Position-wise Feed-Forward Networks",
+    "subjects": [
+     "ReLU",
+     "FFN",
+     "xW_1"
+    ],
+    "quantities": [],
+    "text": "This consists of two linear transformations with a ReLU activation in between.  $$\\text{FFN}(x) = \\max(0, xW_1 + b_1)W_2 + b_2$$  While the linear transformations are the same across different positions, they use different parameters from layer to layer.",
+    "also": [],
+    "claim": {
+     "kind": "connection",
+     "anchors": [
+      "ReLU",
+      "FFN",
+      "xW_1"
+     ],
+     "cue": "composition",
+     "keywords": [],
+     "need": 0
+    },
+    "conditions": []
+   },
+   {
+    "id": "F16",
+    "requirement": "roles",
+    "priority": "optional",
+    "eid": "E11",
+    "stage": "Applications of Attention in our Model",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.3 Applications of Attention in our Model",
+    "subjects": [],
+    "quantities": [],
+    "text": "Each position in the encoder can attend to all positions in the previous layer of the encoder.",
+    "also": [
+     "E12"
+    ],
+    "claim": {
+     "kind": "role",
+     "anchors": [
+      "encoder"
+     ],
+     "cue": "",
+     "keywords": [
+      "positions",
+      "previous",
+      "layer"
+     ],
+     "need": 2
+    },
+    "conditions": []
+   },
+   {
+    "id": "F17",
+    "requirement": "mechanism",
+    "priority": "optional",
+    "eid": "E10",
+    "stage": "Multi-Head Attention",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.2 Multi-Head Attention",
+    "subjects": [],
+    "quantities": [],
+    "text": "In this work we employ h = 8 parallel attention layers, or heads.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "mechanism",
+     "keywords": [
+      "work",
+      "parallel",
+      "attention",
+      "layers",
+      "heads"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F18",
+    "requirement": "roles",
+    "priority": "optional",
+    "eid": "E11",
+    "stage": "Applications of Attention in our Model",
+    "section": "3 Model Architecture > 3.2 Attention > 3.2.3 Applications of Attention in our Model",
+    "subjects": [
+     "Similarly"
+    ],
+    "quantities": [],
+    "text": "Similarly, self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position.",
+    "also": [
+     "E4",
+     "E12",
+     "E14"
+    ],
+    "claim": {
+     "kind": "role",
+     "anchors": [
+      "decoder"
+     ],
+     "cue": "",
+     "keywords": [
+      "positions",
+      "including",
+      "position"
+     ],
+     "need": 2
+    },
+    "conditions": []
+   }
+  ],
+  "limits": {
+   "version": "plan/1",
+   "max_words": 256,
+   "max_sentences": 8
+  },
+  "budget_left": 382,
+  "saved_cut": [
+   "The decoder also has N = 6 identical layers and inserts a third sub-layer that performs multi-head attention over the encoder output [E4].",
+   "Its self-attention is masked so predictions depend only on earlier positions [E4].",
+   "Multi-head attention uses h = 8 parallel heads with dk = dv = 64 [E10].",
+   "It lets the model jointly attend to information from different representation subspaces [E9].",
+   "The feed-forward network has inner dimensionality dff = 2048 [E12].",
+   "Because the model has no recurrence or convolution, sinusoidal positional encodings supply order information [E14]."
+  ],
+  "reference": "gt-009"
+ },
+ "gemini_comparisons": {
+  "field": "comparisons",
+  "draft": "The Transformer is compared with earlier methods, commercial systems, and model variations including ByteNet, Deep-Att + PosUnk, GNMT + RL, ConvS2S, MoE, and ensembles of these models [E6]. On the English-to-German newstest2014 test, Transformer (base model) achieves a BLEU / EN-DE score of 27.3 and a Training Cost (FLOPs) / EN-DE of 3.3 × 10^18, while Transformer (big) achieves a BLEU / EN-DE score of 28.4 and a Training Cost (FLOPs) / EN-DE of 2.3 × 10^19 [E6]. The strongest traditional competitor ConvS2S Ensemble achieves a BLEU / EN-DE score of 26.36 and a Training Cost (FLOPs) / EN-DE of 7.7 × 10^19 [E6]. On the English-to-French newstest2014 test, Transformer (base model) achieves a BLEU / EN-FR score of 38.1 and a Training Cost (FLOPs) / EN-FR of 3.3 × 10^18, and Transformer (big) achieves a BLEU / EN-FR score of 41.8 and a Training Cost (FLOPs) / EN-FR of 2.3 × 10^19 [E6]. The strongest competitor ConvS2S Ensemble achieves a BLEU / EN-FR score of 41.29 and a Training Cost (FLOPs) / EN-FR of 1.2 × 10^21 [E6]. For English constituency parsing on Section 23 of WSJ, Transformer (4 layers) with WSJ only, discriminative training achieves a WSJ 23 F1 score of 91.3, and with semi-supervised training achieves a WSJ 23 F1 score of 92.7 [E12]. \n\nThe Transformer matches or outperforms prior state-of-the-art models and ensembles at a fraction of the training cost, except where it scores lower than the Recurrent Neural Network Grammar [E7][E13]. Regarding trade-offs, self-attention layers are faster than recurrent layers when sequence length $n$ is smaller than representation dimensionality $d$ [E5]. Ablations and variations of the Transformer architecture show that single-head attention is 0.9 BLEU worse than the best setting, and quality also drops off with too many heads [E9][E11]. Reducing the attention key size $dk$ hurts model quality, bigger models perform better, and dropout is very helpful in avoiding over-fitting [E9][E11]. Replacing sinusoidal positional encoding with learned positional embeddings produces nearly identical results to the base model [E4][E10][E11].",
+  "plan": [
+   {
+    "id": "F1",
+    "requirement": "variants",
+    "priority": "required",
+    "eid": "E7",
+    "stage": "Machine Translation",
+    "section": "6 Results > 6.1 Machine Translation",
+    "subjects": [
+     "WMT",
+     "English-to-German",
+     "Transformer",
+     "BLEU"
+    ],
+    "quantities": [],
+    "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "english-to-german",
+      "task",
+      "ensembles",
+      "bleu",
+      "establishing",
+      "score"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F2",
+    "requirement": "variants",
+    "priority": "required",
+    "eid": "E11",
+    "stage": "Model Variations",
+    "section": "6 Results > 6.2 Model Variations",
+    "subjects": [
+     "BLEU"
+    ],
+    "quantities": [],
+    "text": "While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "single-head",
+      "bleu",
+      "best",
+      "setting",
+      "quality",
+      "heads"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F3",
+    "requirement": "variants",
+    "priority": "required",
+    "eid": "E13",
+    "stage": "English Constituency Parsing",
+    "section": "6 Results > 6.3 English Constituency Parsing",
+    "subjects": [
+     "RNN",
+     "Transformer",
+     "BerkeleyParser",
+     "WSJ"
+    ],
+    "quantities": [],
+    "text": "In contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the BerkeleyParser [29] even when training only on the WSJ training set of 40K sentences.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "contrast",
+      "sequence-to-sequence",
+      "berkeleyparser",
+      "even",
+      "training",
+      "sentences"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F4",
+    "requirement": "variants",
+    "priority": "required",
+    "eid": "E7",
+    "stage": "Machine Translation",
+    "section": "6 Results > 6.1 Machine Translation",
+    "subjects": [
+     "Even"
+    ],
+    "quantities": [],
+    "text": "Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "even",
+      "base",
+      "published",
+      "ensembles",
+      "fraction",
+      "cost"
+     ],
+     "need": 4
+    },
+    "conditions": [
+     "base"
+    ]
+   },
+   {
+    "id": "F5",
+    "requirement": "variants",
+    "priority": "required",
+    "eid": "E11",
+    "stage": "Model Variations",
+    "section": "6 Results > 6.2 Model Variations",
+    "subjects": [],
+    "quantities": [],
+    "text": "We further observe in rows (C) and (D) that, as expected, bigger models are better, and dropout is very helpful in avoiding over-fitting.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "rows",
+      "expected",
+      "bigger",
+      "dropout",
+      "avoiding",
+      "over-fitting"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F6",
+    "requirement": "variants",
+    "priority": "optional",
+    "eid": "E13",
+    "stage": "English Constituency Parsing",
+    "section": "6 Results > 6.3 English Constituency Parsing",
+    "subjects": [
+     "Recurrent",
+     "Neural",
+     "Network",
+     "Grammar"
+    ],
+    "quantities": [],
+    "text": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs surprisingly well, yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar [8].",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "despite",
+      "task-specific",
+      "surprisingly",
+      "yielding",
+      "exception",
+      "grammar"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F7",
+    "requirement": "variants",
+    "priority": "optional",
+    "eid": "E11",
+    "stage": "Model Variations",
+    "section": "6 Results > 6.2 Model Variations",
+    "subjects": [],
+    "quantities": [],
+    "text": "In row (E) we replace our sinusoidal positional encoding with learned positional embeddings [9], and observe nearly identical results to the base model.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "sinusoidal",
+      "encoding",
+      "learned",
+      "embeddings",
+      "nearly",
+      "base"
+     ],
+     "need": 4
+    },
+    "conditions": [
+     "base"
+    ]
+   },
+   {
+    "id": "F8",
+    "requirement": "variants",
+    "priority": "optional",
+    "eid": "E11",
+    "stage": "Model Variations",
+    "section": "6 Results > 6.2 Model Variations",
+    "subjects": [],
+    "quantities": [],
+    "text": "In Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions, keeping the amount of computation constant, as described in Section 3.2.2.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "rows",
+      "heads",
+      "value",
+      "dimensions",
+      "keeping",
+      "amount"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   },
+   {
+    "id": "F9",
+    "requirement": "variants",
+    "priority": "optional",
+    "eid": "E11",
+    "stage": "Model Variations",
+    "section": "6 Results > 6.2 Model Variations",
+    "subjects": [],
+    "quantities": [],
+    "text": "In Table 3 rows (B), we observe that reducing the attention key size dk hurts model quality.",
+    "also": [],
+    "claim": {
+     "kind": "statement",
+     "anchors": [],
+     "cue": "variants",
+     "keywords": [
+      "rows",
+      "reducing",
+      "attention",
+      "size",
+      "model",
+      "quality"
+     ],
+     "need": 4
+    },
+    "conditions": []
+   }
+  ],
+  "limits": {
+   "version": "plan/1",
+   "max_words": 260,
+   "max_sentences": 10
+  },
+  "budget_left": 469,
+  "saved_cut": [
+   "For English constituency parsing on Section 23 of WSJ, Transformer (4 layers) with WSJ only, discriminative training achieves a WSJ 23 F1 score of 91.3, and with semi-supervised training achieves a WSJ 23 F1 score of 92.7 [E12].",
+   "The Transformer matches or outperforms prior state-of-the-art models and ensembles at a fraction of the training cost, except where it scores lower than the Recurrent Neural Network Grammar [E7][E13]."
+  ],
+  "reference": "gt-051"
+ }
+}

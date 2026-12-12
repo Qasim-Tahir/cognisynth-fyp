@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js
+node_modules/
+frontend-v2/node_modules/
+frontend-v2/.next/
+frontend-v2/*.tsbuildinfo
+
+# Secrets & local runtime data
+.env
+.env.local
+uploads/
+scratch/
+extracted_assets/
+outputs/
+models/
+data/
+enriched_output*.md
+paper_summary*.md
+summary_debug*.json
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

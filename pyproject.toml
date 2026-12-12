@@ -1,0 +1,213 @@
+[project]
+name = "cognisynth-lite"
+version = "0.1.0"
+description = "CogniSynth: GraphRAG + VLM pipeline for research paper analysis, knowledge graphs, grounded summaries, Q&A, and presentation generation"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "docling>=2.72.0",
+    "dotenv>=0.9.9",
+    "gliner>=0.2.25",
+    "google-genai>=2.2.0",
+    "groq>=1.0.0",
+    "neo4j>=6.1.0",
+    "pdf2image>=1.17.0",
+    "pydantic>=2.12.5",
+    "pymupdf==1.23.8",
+    "python-dotenv>=1.0.0",
+    "python-pptx>=1.0.2",
+    "rapidfuzz>=3.14.3",
+    "scikit-learn>=1.7.2",
+    "sentence-transformers>=5.2.1",
+    "torch==2.10.0",
+    "torchvision==0.25.0",
+]
+
+[dependency-groups]
+test = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "pytest-mock>=3.14",
+    "pytest-socket>=0.7",
+    "docling-core",
+    "google-genai",
+    "groq",
+    "httpx",
+    "neo4j",
+    "numpy",
+    "pillow",
+    "pydantic",
+    "python-dotenv",
+    "python-pptx",
+    "rapidfuzz",
+]
+lint = [
+    "mypy>=1.13",
+    "ruff>=0.8",
+]
+dev = [
+    { include-group = "test" },
+    { include-group = "lint" },
+]
+
+[tool.uv]
+environments = [
+    "sys_platform == 'linux'",
+    "sys_platform == 'darwin'",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config --allow-unix-socket -m 'not integration and not slow and not live'"
+markers = [
+    "integration: needs a running Neo4j 5 instance",
+    "slow: needs real model weights",
+    "live: calls an external LLM API",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:docling_core.*",
+]
+
+[tool.coverage.run]
+branch = true
+include = [
+    "comparison_facts.py",
+    "doc_utils.py",
+    "evidence_conflicts.py",
+    "export_pptx.py",
+    "fact_inventory.py",
+    "fact_plan.py",
+    "kg_v2.py",
+    "llm_client.py",
+    "model_cache.py",
+    "paper_kind.py",
+    "parse_cache.py",
+    "presentation_context.py",
+    "presentation_copy.py",
+    "presentation_evidence.py",
+    "presentation_numeric.py",
+    "presentation_plan.py",
+    "presentation_preview.py",
+    "presentation_render.py",
+    "presentation_selection.py",
+    "presentation_service.py",
+    "presentation_validate.py",
+    "progress.py",
+    "qa_config.py",
+    "qa_conversation.py",
+    "qa_engine_v2.py",
+    "qa_repair.py",
+    "qa_routes.py",
+    "results_compare.py",
+    "results_compat.py",
+    "results_core.py",
+    "results_lookup.py",
+    "results_settings.py",
+    "results_table.py",
+    "richy_v2.py",
+    "saved_retrieval.py",
+    "scripts/presentation_qa.py",
+    "settings.py",
+    "summarize_v2.py",
+    "summary_expansion.py",
+    "summary_policy.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+force-exclude = true
+extend-exclude = ["frontend-v2", "outputs", "scratch", "models"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "doc_utils", "kg_v2", "llm_client", "parse_cache", "qa_engine_v2",
+    "richy_v2", "settings", "summarize_v2", "tests",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"doc_utils.py" = ["B007", "B905", "E501", "RUF005", "RUF059", "SIM102", "SIM105", "UP035", "UP045"]
+"llm_client.py" = ["B904", "E501", "RUF059", "SIM105", "UP006", "UP017", "UP035", "UP045"]
+"richy_v2.py" = ["B905", "E501", "I001", "RUF059", "SIM102", "UP045"]
+"kg_v2.py" = ["B007", "B905", "E501", "E731", "I001", "RUF007", "RUF059", "UP035", "UP045"]
+"summarize_v2.py" = ["B905", "E501", "I001", "RUF005", "RUF007", "RUF059", "UP037", "UP045"]
+"qa_engine_v2.py" = ["B905", "E501", "I001", "RUF059", "UP045"]
+"tests/**" = ["E501"]
+"tests/unit/test_v2_offline.py" = ["E501", "E731", "RUF059"]
+
+[tool.ruff.format]
+exclude = [
+    "doc_utils.py", "llm_client.py", "richy_v2.py", "kg_v2.py", "summarize_v2.py", "qa_engine_v2.py",
+    "tests/unit/test_v2_offline.py",
+]
+
+[tool.mypy]
+python_version = "3.11"
+files = [
+    "comparison_facts.py", "doc_utils.py", "evidence_conflicts.py", "export_pptx.py",
+    "fact_inventory.py", "fact_plan.py", "kg_v2.py", "llm_client.py", "model_cache.py",
+    "paper_kind.py", "parse_cache.py", "presentation_context.py", "presentation_copy.py",
+    "presentation_evidence.py", "presentation_numeric.py", "presentation_plan.py",
+    "presentation_preview.py", "presentation_render.py", "presentation_selection.py",
+    "presentation_service.py", "presentation_validate.py", "progress.py", "qa_config.py",
+    "qa_conversation.py", "qa_engine_v2.py", "qa_repair.py", "qa_routes.py",
+    "results_compare.py", "results_compat.py", "results_core.py", "results_lookup.py",
+    "results_settings.py", "results_table.py", "richy_v2.py", "saved_retrieval.py",
+    "scripts/presentation_qa.py", "settings.py", "summarize_v2.py",
+    "summary_policy.py",
+]
+ignore_missing_imports = true
+follow_imports = "silent"
+check_untyped_defs = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+show_error_codes = true
+pretty = false
+
+[[tool.mypy.overrides]]
+module = "doc_utils"
+disable_error_code = ["arg-type", "assignment", "attr-defined", "index", "union-attr"]
+
+[[tool.mypy.overrides]]
+module = "kg_v2"
+disable_error_code = ["assignment", "func-returns-value", "misc", "union-attr", "var-annotated"]
+
+[[tool.mypy.overrides]]
+module = "llm_client"
+disable_error_code = ["dict-item"]
+
+[[tool.mypy.overrides]]
+module = "qa_engine_v2"
+disable_error_code = ["union-attr"]
+
+[[tool.mypy.overrides]]
+module = "richy_v2"
+disable_error_code = ["arg-type", "assignment", "func-returns-value", "return-value", "var-annotated"]
+
+[[tool.mypy.overrides]]
+module = "summarize_v2"
+disable_error_code = ["func-returns-value", "misc", "union-attr", "var-annotated"]

@@ -1,0 +1,119 @@
+{
+  "title": "FooNet: Optical Compression",
+  "primary_model": "FooNet",
+  "corpus_chunks": [
+    {"id": "chunk_00000", "section": "Abstract", "page": "p.1", "type": "text", "role": "abstract",
+     "text": "FooNet compresses document images into a few vision tokens and reaches 97.3% precision on the Fox benchmark."},
+    {"id": "chunk_00001", "section": "3 Method", "page": "p.3", "type": "text", "role": "method",
+     "text": "The FooEncoder joins a SAM-base window attention stage and a CLIP-large global attention stage through a 16x token compressor."},
+    {"id": "chunk_00002", "section": "3 Method", "page": "p.3", "type": "text", "role": "method",
+     "text": "The decoder is a 3B mixture-of-experts model with 570M activated parameters."},
+    {"id": "chunk_00003", "section": "4 Training", "page": "p.5", "type": "text", "role": "training",
+     "text": "The optimizer is AdamW with a learning rate of 5e-5."},
+    {"id": "chunk_00004", "section": "4 Training", "page": "p.5", "type": "text", "role": "data",
+     "text": "The training data includes DocBank with 1M pages."},
+    {"id": "chunk_00005", "section": "5 Results", "page": "p.7", "type": "table", "role": "results",
+     "text": "Table 2 — Fox — precision: 97.3; compression: 10.5"},
+    {"id": "chunk_00006", "section": "6 Discussion", "page": "p.9", "type": "text", "role": "discussion",
+     "text": "A forgetting mechanism progressively blurs older context images."},
+    {"id": "chunk_00007", "section": "5 Results", "page": "p.8", "type": "picture", "role": "results",
+     "text": "[RESULT_CHART] Precision falls to 60% at 20x compression on Fox."},
+    {"id": "chunk_00008", "section": "3 Method", "page": "p.4", "type": "text", "role": "method",
+     "text": "Tiles are processed at dynamic resolution."}
+  ],
+  "field_answers": {
+    "abstract": "FooNet compresses document images into few vision tokens.",
+    "approach": "FooNet uses tiling at high resolution.",
+    "architecture": "The FooEncoder feeds a 16x token compressor into a mixture-of-experts decoder whose activated parameters are few.",
+    "training": "FooNet is trained in stages.",
+    "evaluation": "FooNet is evaluated on the Fox benchmark.",
+    "results": "FooNet reaches 97.3% precision on Fox.",
+    "comparisons": "FooNet beats GOT-OCR2.0 on Fox.",
+    "conclusion": "Trained on DocBank's 1M pages, FooNet compresses documents well."
+  },
+  "field_contexts": {
+    "abstract": {
+      "chunks": [{"id": "chunk_00000", "text": "FooNet compresses document images into a few vision tokens and reaches 97.3% precision on the Fox benchmark.", "section": "Abstract", "page": "p.1", "type": "text", "rerank_score": 0.9}],
+      "graph": [], "graph_chunks": [], "figures": [],
+      "evidence_ids": {"E1": "chunk_00000"},
+      "answer_with_citations": "FooNet compresses document images into few vision tokens. [E1]",
+      "candidates": [
+        {"id": "chunk_00000", "rrf_rank": 1, "rrf_score": 0.032, "anchor": true, "rerank_score": 0.9, "status": "chosen"}
+      ]
+    },
+    "approach": {
+      "chunks": [{"id": "chunk_00008", "text": "Tiles are processed at dynamic resolution.", "section": "3 Method", "page": "p.4", "type": "text", "rerank_score": 0.7}],
+      "graph": [], "graph_chunks": [], "figures": [],
+      "evidence_ids": {"E1": "chunk_00008"},
+      "answer_with_citations": "FooNet uses tiling at high resolution. [E1]",
+      "candidates": [
+        {"id": "chunk_00008", "rrf_rank": 1, "rrf_score": 0.031, "anchor": false, "rerank_score": 0.7, "status": "chosen"},
+        {"id": "chunk_00003", "rrf_rank": 9, "rrf_score": 0.012, "anchor": false, "rerank_score": 0.12, "status": "max_chunks"},
+        {"id": "chunk_00000", "rrf_rank": 2, "rrf_score": 0.03, "anchor": false, "rerank_score": 0.65, "status": "near_duplicate"}
+      ]
+    },
+    "architecture": {
+      "chunks": [
+        {"id": "chunk_00001", "text": "The FooEncoder joins a SAM-base window attention stage and a CLIP-large global attention stage through a 16x token compressor.", "section": "3 Method", "page": "p.3", "type": "text", "rerank_score": 0.8},
+        {"id": "chunk_00002", "text": "The decoder is a 3B mixture-of-experts model with 570M activated parameters.", "section": "3 Method", "page": "p.3", "type": "text", "rerank_score": 0.75}
+      ],
+      "graph": ["FooNet — has component — FooEncoder"], "graph_chunks": [{"id": "chunk_00001", "section": "3 Method", "page": "p.3", "type": "text"}],
+      "figures": [],
+      "evidence_ids": {"E1": "chunk_00001", "E2": "chunk_00002", "G1": ["chunk_00001"]},
+      "answer_with_citations": "The FooEncoder feeds a 16x token compressor into a mixture-of-experts decoder whose activated parameters are few. [E1][E2]",
+      "candidates": [
+        {"id": "chunk_00001", "rrf_rank": 1, "rrf_score": 0.033, "anchor": false, "rerank_score": 0.8, "status": "chosen"},
+        {"id": "chunk_00002", "rrf_rank": 2, "rrf_score": 0.03, "anchor": false, "rerank_score": 0.75, "status": "chosen"}
+      ]
+    },
+    "training": {
+      "chunks": [{"id": "chunk_00004", "text": "The training data includes DocBank with 1M pages.", "section": "4 Training", "page": "p.5", "type": "text", "rerank_score": 0.6}],
+      "graph": [], "graph_chunks": [], "figures": [],
+      "evidence_ids": {"E1": "chunk_00004"},
+      "answer_with_citations": "FooNet is trained in stages. [E1]",
+      "candidates": [
+        {"id": "chunk_00004", "rrf_rank": 1, "rrf_score": 0.03, "anchor": false, "rerank_score": 0.6, "status": "chosen"},
+        {"id": "chunk_00003", "rrf_rank": 3, "rrf_score": 0.02, "anchor": false, "rerank_score": 0.41, "status": "budget"}
+      ]
+    },
+    "evaluation": {
+      "chunks": [{"id": "chunk_00000", "text": "FooNet compresses document images into a few vision tokens and reaches 97.3% precision on the Fox benchmark.", "section": "Abstract", "page": "p.1", "type": "text", "rerank_score": 0.5}],
+      "graph": [], "graph_chunks": [], "figures": [],
+      "evidence_ids": {"E1": "chunk_00000"},
+      "answer_with_citations": "FooNet is evaluated on the Fox benchmark. [E1]",
+      "candidates": [
+        {"id": "chunk_00000", "rrf_rank": 1, "rrf_score": 0.03, "anchor": false, "rerank_score": 0.5, "status": "chosen"}
+      ]
+    },
+    "results": {
+      "chunks": [{"id": "chunk_00005", "text": "Table 2 — Fox — precision: 97.3; compression: 10.5", "section": "5 Results", "page": "p.7", "type": "table", "rerank_score": 0.95}],
+      "graph": [], "graph_chunks": [],
+      "figures": ["[RESULT_CHART] Precision falls to 60% at 20x compression on Fox."],
+      "evidence_ids": {"E1": "chunk_00005", "E2": "chunk_00007"},
+      "answer_with_citations": "FooNet reaches 97.3% precision on Fox. [E1]",
+      "candidates": [
+        {"id": "chunk_00005", "rrf_rank": 1, "rrf_score": 0.033, "anchor": false, "rerank_score": 0.95, "status": "chosen"},
+        {"id": "chunk_00000", "rrf_rank": 2, "rrf_score": 0.03, "anchor": false, "rerank_score": 0.4, "status": "budget"}
+      ]
+    },
+    "comparisons": {
+      "chunks": [{"id": "chunk_00005", "text": "Table 2 — Fox — precision: 97.3; compression: 10.5", "section": "5 Results", "page": "p.7", "type": "table", "rerank_score": 0.9}],
+      "graph": [], "graph_chunks": [], "figures": [],
+      "evidence_ids": {"E1": "chunk_00005"},
+      "answer_with_citations": "FooNet beats GOT-OCR2.0 on Fox. [E1]",
+      "candidates": [
+        {"id": "chunk_00005", "rrf_rank": 1, "rrf_score": 0.033, "anchor": false, "rerank_score": 0.9, "status": "chosen"}
+      ]
+    },
+    "conclusion": {
+      "chunks": [{"id": "chunk_00000", "text": "FooNet compresses document images into a few vision tokens and reaches 97.3% precision on the Fox benchmark.", "section": "Abstract", "page": "p.1", "type": "text", "rerank_score": 0.3}],
+      "graph": [], "graph_chunks": [], "figures": [],
+      "evidence_ids": {"E1": "chunk_00000"},
+      "answer_with_citations": "Trained on DocBank's 1M pages, FooNet compresses documents well. [E1]",
+      "candidates": [
+        {"id": "chunk_00000", "rrf_rank": null, "rrf_score": null, "anchor": true, "rerank_score": 0.3, "status": "chosen"}
+      ]
+    }
+  },
+  "llm_usage": {}
+}

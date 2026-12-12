@@ -1,0 +1,794 @@
+{
+ "note": "FYP-127: the training rankings of the three saved runs (outputs/runs, 2026-10-14/15) replayed with bge-m3 + bge-reranker-v2-m3 (no Neo4j, no LLM): candidates in final ranked order with rerank scores, each coverage query's ranked chunk ids (a query list may name chunks that are not candidates), and the packed selection before (main at 8bae0bc) and after FYP-127.",
+ "cases": [
+  {
+   "paper": "deepseek",
+   "run": "2026-10-14_233758_deepseek_18626",
+   "ranked": [
+    [
+     "chunk_00036",
+     0.0683
+    ],
+    [
+     "chunk_00037",
+     0.0292
+    ],
+    [
+     "chunk_00026",
+     0.0272
+    ],
+    [
+     "chunk_00015",
+     0.0149
+    ],
+    [
+     "chunk_00025",
+     0.0061
+    ],
+    [
+     "chunk_00052",
+     0.006
+    ],
+    [
+     "chunk_00010",
+     0.0045
+    ],
+    [
+     "chunk_00027",
+     0.0044
+    ],
+    [
+     "chunk_00035",
+     0.0039
+    ],
+    [
+     "chunk_00033",
+     0.0034
+    ],
+    [
+     "chunk_00034",
+     0.0031
+    ],
+    [
+     "chunk_00023",
+     0.0029
+    ],
+    [
+     "chunk_00017",
+     0.0024
+    ],
+    [
+     "chunk_00041",
+     0.002
+    ],
+    [
+     "chunk_00002",
+     0.0017
+    ],
+    [
+     "chunk_00081",
+     0.0013
+    ],
+    [
+     "chunk_00008",
+     0.0013
+    ],
+    [
+     "chunk_00032",
+     0.001
+    ],
+    [
+     "chunk_00030",
+     0.0008
+    ],
+    [
+     "chunk_00029",
+     0.0003
+    ]
+   ],
+   "query_lists": {
+    "procedure": [
+     [
+      "chunk_00035",
+      "chunk_00036",
+      "chunk_00037",
+      "chunk_00010",
+      "chunk_00017"
+     ],
+     [
+      "chunk_00035",
+      "chunk_00081",
+      "chunk_00023",
+      "chunk_00037",
+      "chunk_00033"
+     ]
+    ],
+    "data": [
+     [
+      "chunk_00029",
+      "chunk_00026",
+      "chunk_00036",
+      "chunk_00032",
+      "chunk_00005"
+     ],
+     [
+      "chunk_00034",
+      "chunk_00037",
+      "chunk_00025",
+      "chunk_00036",
+      "chunk_00026"
+     ],
+     [
+      "chunk_00034",
+      "chunk_00036",
+      "chunk_00037",
+      "chunk_00035",
+      "chunk_00002"
+     ]
+    ],
+    "implementation": [
+     [
+      "chunk_00036",
+      "chunk_00037",
+      "chunk_00007",
+      "chunk_00021",
+      "chunk_00017"
+     ],
+     [
+      "chunk_00036",
+      "chunk_00035",
+      "chunk_00037",
+      "chunk_00017",
+      "chunk_00015"
+     ]
+    ]
+   },
+   "chunks": {
+    "chunk_00036": {
+     "text": "Following Vary [36], we utilize a compact language model [15] and use the next token prediction framework to train DeepEncoder. In this stage, we use all OCR 1.0 and 2.0 data aforementioned, as well as 100M general data sampled from the LAION [31] dataset. All data is trained for 2 epochs with a batch size of 1280, using the AdamW [23] optimizer with cosine annealing scheduler [22] and a learning rate of 5e-5. The training sequence length is 4096.",
+     "role": "training",
+     "type": "text"
+    },
+    "chunk_00037": {
+     "text": "After DeepEncoder is ready, we use data mentioned in Section 3.4 to train the DeepSeek-OCR. with the entire training process conducted on the HAI-LLM [14] platform. The entire model uses pipeline parallelism (PP) and is divided into 4 parts, with DeepEncoder taking two parts and the decoder taking two parts. For DeepEncoder, we treat SAM and the compressor as the vision tokenizer, place them in PP0 and freeze their parameters, while treating the CLIP part as input embedding layer and place it in PP1 with unfrozen weights for training. For the language model part, since DeepSeek3B-MoE has 12 layers, we place 6 layers each on PP2 and PP3. We use 20 nodes (each with 8 A100-40G GPUs) for training, with a data parallelism (DP) of 40 and a global batch size of 640. We use the AdamW optimizer with a step-based scheduler and an initial learning rate of 3e-5. For text-only data, the training speed is 90B tokens/day, while for multimodal data, the training speed is 70B tokens/day.",
+     "role": "training",
+     "type": "text"
+    },
+    "chunk_00026": {
+     "text": "Document data is the top priority for DeepSeek-OCR. We collect 30M pages of diverse PDF data covering about 100 languages from the Internet, with Chinese and English accounting for approximately 25M and other languages accounting for 5M. For this data, we create two types of ground truth: coarse annotations and fine annotations. Coarse annotations are extracted directly from the full dataset using fitz, aimed at teaching the model to recognize optical text, especially in minority languages. Fine annotations include 2M pages each for Chinese and English, labeled using advanced layout models (such as PP-DocLayout [33]) and OCR models (such as MinuerU [34] and GOT-OCR2.0 [38]) to construct detection and recognition interleaved data. For minority languages, in the detection part, we find that the layout model enjoys certain generalization capabilities. In the recognition part, we use fitz to create small patch data to train a GOT-OCR2.0, then use the trained model to label small patches after layout processing, employing a model flywheel to create 600K data samples. During the training of DeepSeekOCR, coarse labels and fine labels are distinguished using different prompts.",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00015": {
+     "text": "As shown in Figure 3, DeepSeek-OCR enjoys a unified end-to-end VLM architecture consisting of an encoder and a decoder. The encoder (namely DeepEncoder) is responsible for extracting image features and tokenizing as well as compressing visual representations. The decoder is used for generating the required result based on image tokens and prompts. DeepEncoder is approximately 380M in parameters, mainly composed of an 80M SAM-base [17] and a 300M CLIP-large [29] connected in series. The decoder adopts a 3B MoE [19, 20] architecture with 570M activated parameters. In the following paragraphs, we will delve into the model components, data engineering, and training skills.",
+     "role": "method",
+     "type": "text"
+    },
+    "chunk_00025": {
+     "text": "We constructe complex and diverse training data for DeepSeek-OCR, including OCR 1.0 data, which mainly consists of traditional OCR tasks such as scene image OCR and document OCR; OCR 2.0 data, which mainly includes parsing tasks for complex artificial images, such as common charts, chemical formulas, and plane geometry parsing data; General vision data, which is mainly used to inject certain general image understanding capabilities into DeepSeekOCR and preserve the general vision interface.",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00052": {
+     "text": "DeepSeek-OCR is not only an experimental model; it has strong practical capabilities and can construct data for LLM/VLM pretraining. To quantify OCR performance, we test DeepSeekOCR on OmniDocBench [27], with results shown in Table 3. Requiring only 100 vision tokens (640×640 resolution), DeepSeek-OCR surpasses GOT-OCR2.0 [38] which uses 256 tokens; with 400 tokens (285 valid tokens, 1280×1280 resolution), it achieves on-par performance with stateof-the-arts on this benchmark. Using fewer than 800 tokens (Gundammode), DeepSeek-OCR outperforms MinerU2.0 [34] which needs nearly 7,000 vision tokens. These results demonstrate that our DeepSeek-OCR model is powerful in practical applications, and because the higher tokens compression, it enjoys a higher research ceiling.",
+     "role": "results",
+     "type": "text"
+    },
+    "chunk_00010": {
+     "text": "Current open-source VLMs employ three main types of vision encoders, as illustrated in Figure 2. The first type is a dual-tower architecture represented by Vary [36], which utilizes parallel SAM [17] encoder to increase visual vocabulary parameters for high-resolution image processing. While offering controllable parameters and activation memory, this approach suffers from significant drawbacks: it requires dual image preprocessing that complicates deployment and makes encoder pipeline parallelism challenging during training. The second type is tile-based method exemplified by InternVL2.0 [8], which processes images by dividing them into small tiles for parallel computation, reducing activation memory under high-resolution settings. Although capable of handling extremely high resolutions, this approach has notable limitations due to its typically low native encoder resolution (below 512×512), causing large images to be excessively fragmented and resulting in numerous vision tokens.",
+     "role": "method",
+     "type": "text"
+    },
+    "chunk_00027": {
+     "text": "During the training of DeepSeekOCR, coarse labels and fine labels are distinguished using different prompts. The ground truth for fine annotation image-text pairs can be seen in Figure 5. We also collect 3MWord data, constructing high-quality image-text pairs without layout by directly extracting content. This data mainly brings benefits to formulas and HTML-formatted tables. Additionally, we select some open-source data [28, 37] as supplements.",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00035": {
+     "text": "Our training pipeline is very simple and consists mainly of two stages: a).Training DeepEncoder independently; b).Training the DeepSeek-OCR. Note that the Gundam-master mode is obtained by continuing training on a pre-trained DeepSeek-OCR model with 6M sampled data. Since the training protocol is identical to other modes, we omit the detailed description hereafter.",
+     "role": "training",
+     "type": "text"
+    },
+    "chunk_00033": {
+     "text": "DeepEncoder can benefit from CLIP's pretraining gains and has sufficient parameters to incorporate general visual knowledge. Therefore, we also prepare some corresponding data for DeepSeek-OCR. Following DeepSeek-VL2 [40], we generate relevant data for tasks such as caption, detection, and grounding. Note that DeepSeek-OCR is not a general VLMmodel, and this portion of data accounts for only 20% of the total data. We introduce such type of data mainly to preserve the general vision interface, so that researchers interested in our model and general vision task can conveniently advance their work in the future.",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00034": {
+     "text": "To ensure the model's language capabilities, we introduced 10% of in-house text-only pretrain data, with all data processed to a length of 8192 tokens, which is also the sequence length for DeepSeek-OCR. In summary, when training DeepSeek-OCR, OCR data accounts for 70%, general vision data accounts for 20%, and text-only data accounts for 10%.",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00023": {
+     "text": "Gundam mode is trained together with the four native resolution modes to achieve the goal of one model supporting multiple resolutions. Note that Gundam-master mode (1024×1024 local views+1280×1280 global view) is obtained through continued training on a trained DeepSeekOCR model. This is mainly for load balancing, as Gundam-master's resolution is too large and training it together would slow down the overall training speed.",
+     "role": "method",
+     "type": "text"
+    },
+    "chunk_00017": {
+     "text": "DeepEncoder mainly consists of two components: a visual perception feature extraction component dominated by window attention, and a visual knowledge feature extraction component with dense global attention. To benefit from the pretraining gains of previous works, we use SAM-base (patch-size 16) and CLIP-large as the main architectures for the two components respectively. For CLIP, we remove the first patch embedding layer since its input is no longer images but output tokens from the previous pipeline. Between the two components, we borrow from Vary [36] and use a 2-layer convolutional module to perform 16× downsampling of vision tokens. Each convolutional layer has a kernel size of 3, stride of 2, padding of 1, and channels increase from 256 to 1024. Assuming we input a 1024×1024 image, the DeepEncoder will segment it into 1024/16×1024/16=4096 patch tokens. Since the first half of encoder is dominated by window attention and only 80M, the activation is acceptable. Before entering global attention, the 4096 tokens go through the compression module and the token count becomes 4096/16=256, thus making the overall activation memory controllable.",
+     "role": "method",
+     "type": "text"
+    },
+    "chunk_00041": {
+     "text": "Table 3: Table 3 | We use OmniDocBench [27] to test the performance of DeepSeek-OCR on real document parsing tasks. All metrics in the table are edit distances, where smaller values indicate better performance. \"Tokens\" represents the average number of vision tokens used per page, and \" †200dpi \" means using fitz to interpolate the original image to 200dpi. For the DeepSeek-OCR model, the values in parentheses in the \"Tokens\" column represent valid vision tokens, calculated according to Equation 1.\nColumns: Model | Tokens | English / overall | English / text | English / formula | English / table | English / order | Chinese / overall | Chinese / text | Chinese / formula | Chinese / table | Chinese / order\nDolphin (group: Pipline Models) — Tokens: -; English / overall: 0.356; English / text: 0.352; English / formula: 0.465; English / table: 0.258; English / order: 0.35; Chinese / overall: 0.44; Chinese / text: 0.44; Chinese / formula: 0.604; Chinese / table: 0.367; Chinese / order: 0.351\nMarker (group: Pipline Models) — Tokens: -; English / overall: 0.296; English / text: 0.085; English / formula: 0.374; English / table: 0.609; English / order: 0.116; Chinese / overall: 0.497; Chinese / text: 0.293; Chinese / formula: 0.688; Chinese / table: 0.678; Chinese / order: 0.329\nMathpix (group: Pipline Models) — Tokens: -; English / overall: 0.191; English / text: 0.105; English / formula: 0.306; English / table: 0.243; English / order: 0.108; Chinese / overall: 0.364; Chinese / text: 0.381; Chinese / formula: 0.454; Chinese / table: 0.32; Chinese / order: 0.30",
+     "role": "results",
+     "type": "table"
+    },
+    "chunk_00002": {
+     "text": "On OmniDocBench, it surpasses GOT-OCR2.0 (256 tokens/page) using only 100 vision tokens, and outperforms MinerU2.0 (6000+ tokens per page on average) while utilizing fewer than 800 vision tokens. In production, DeepSeek-OCR can generate training data for LLMs/VLMs at a scale of 200k+ pages per day (a single A100-40G). Codes and model weights are publicly accessible at http://github.com/deepseek-ai/DeepSeek-OCR.",
+     "role": "abstract",
+     "type": "text"
+    },
+    "chunk_00081": {
+     "text": "In this technical report, we propose DeepSeek-OCR and preliminarily validate the feasibility of contexts optical compression through this model, demonstrating that the model can effectively decode text tokens exceeding 10 times the quantity from a small number of vision tokens. We believe this finding will facilitate the development of VLMs and LLMs in the future. Additionally, DeepSeek-OCR is a highly practical model capable of large-scale pretraining data production, serving as an indispensable assistant for LLMs. Of course, OCR alone is insufficient to fully validate true context optical compression and we will conduct digital-optical text interleaved pretraining, needle-in-a-haystack testing, and other evaluations in the future. From another perspective, optical contexts compression still offers substantial room for research and improvement, representing a promising new direction.",
+     "role": "conclusion",
+     "type": "text"
+    },
+    "chunk_00008": {
+     "text": "In summary, this work presents a preliminary exploration of using visual modality as an efficient compression medium for textual information processing in LLMs. Through DeepSeekOCR, we demonstrate that vision-text compression can achieve significant token reduction (7-20×) for different historical context stages, offering a promising direction for addressing long-context challenges in large language models. Our quantitative analysis provides empirical guidelines for VLM token allocation optimization, while the proposed DeepEncoder architecture showcases practical feasibility with real-world deployment capabilities. Although focused on OCR as a proof-of-concept, this paradigm opens new possibilities for rethinking how vision and language modalities can be synergistically combined to enhance computational efficiency in large-scale text processing and agent systems.",
+     "role": "introduction",
+     "type": "text"
+    },
+    "chunk_00032": {
+     "text": "(b) Image-text ground truth of geometry\n\nto render 10M images, mainly including commonly used line, bar, pie, and composite charts. We define chart parsing as image-to-HTML-table conversion task, as shown in Figure 6(a). For chemical formulas, we utilize SMILES format from PubChem as the data source and render them into images using RDKit, constructing 5M image-text pairs. For plane geometry images, we follow Slow Perception [39] for generation. Specifically, we use perception-ruler size as 4 to model each line segment. To increase the diversity of rendered data, we introduce geometric translation-invariant data augmentation, where the same geometric image is translated in the original image, corresponding to the same ground truth drawn at the centered position in the coordinate system. Based on this, we construct a total of 1M plane geometry parsing data, as illustrated in Figure 6(b).",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00030": {
+     "text": "Following GOT-OCR2.0 [38], we refer to chart, chemical formula, and plane geometry parsing data as OCR 2.0 data. For chart data, following OneChart [7], we use pyecharts and matplotlib\n\nFigure 6 | For charts, we do not use OneChart's [7] dictionary format, but instead use HTML table format as labels, which can save a certain amount of tokens. For plane geometry, we convert the ground truth to dictionary format, where the dictionary contains keys such as line segments, endpoint coordinates, line segment types, etc., for better readability. Each line segment is encoded using the Slow Perception [39] manner.",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00029": {
+     "text": "For natural scene OCR, our model mainly supports Chinese and English. The image data sources come from LAION [31] and Wukong [13], labeled using PaddleOCR [9], with 10M data samples each for Chinese and English. Like document OCR, natural scene OCR can also control whether to output detection boxes through prompts.",
+     "role": "data",
+     "type": "text"
+    }
+   },
+   "chosen_before": [
+    "chunk_00017",
+    "chunk_00025",
+    "chunk_00026",
+    "chunk_00027",
+    "chunk_00035",
+    "chunk_00036",
+    "chunk_00037"
+   ],
+   "chosen_after": [
+    "chunk_00025",
+    "chunk_00026",
+    "chunk_00027",
+    "chunk_00034",
+    "chunk_00035",
+    "chunk_00036",
+    "chunk_00037"
+   ]
+  },
+  {
+   "paper": "attention",
+   "run": "2026-10-15_002223_attention_10694",
+   "ranked": [
+    [
+     "chunk_00031",
+     0.0879
+    ],
+    [
+     "chunk_00001",
+     0.0257
+    ],
+    [
+     "chunk_00038",
+     0.0108
+    ],
+    [
+     "chunk_00003",
+     0.0104
+    ],
+    [
+     "chunk_00033",
+     0.0095
+    ],
+    [
+     "chunk_00043",
+     0.0091
+    ],
+    [
+     "chunk_00046",
+     0.0064
+    ],
+    [
+     "chunk_00045",
+     0.0063
+    ],
+    [
+     "chunk_00035",
+     0.0056
+    ],
+    [
+     "chunk_00004",
+     0.0041
+    ],
+    [
+     "chunk_00025",
+     0.0036
+    ],
+    [
+     "chunk_00037",
+     0.0032
+    ],
+    [
+     "chunk_00036",
+     0.0031
+    ],
+    [
+     "chunk_00040",
+     0.0029
+    ],
+    [
+     "chunk_00030",
+     0.0027
+    ],
+    [
+     "chunk_00041",
+     0.0024
+    ],
+    [
+     "chunk_00002",
+     0.0018
+    ],
+    [
+     "chunk_00032",
+     0.0017
+    ],
+    [
+     "chunk_00044",
+     0.0016
+    ],
+    [
+     "chunk_00034",
+     0.0012
+    ]
+   ],
+   "query_lists": {
+    "procedure": [
+     [
+      "chunk_00033",
+      "chunk_00030",
+      "chunk_00034",
+      "chunk_00035",
+      "chunk_00010"
+     ],
+     [
+      "chunk_00030",
+      "chunk_00034",
+      "chunk_00035",
+      "chunk_00033",
+      "chunk_00045"
+     ]
+    ],
+    "data": [
+     [
+      "chunk_00003",
+      "chunk_00044",
+      "chunk_00001",
+      "chunk_00006",
+      "chunk_00040"
+     ],
+     [
+      "chunk_00035",
+      "chunk_00033",
+      "chunk_00037",
+      "chunk_00001",
+      "chunk_00045"
+     ],
+     [
+      "chunk_00031",
+      "chunk_00043",
+      "chunk_00023",
+      "chunk_00027",
+      "chunk_00024"
+     ]
+    ],
+    "implementation": [
+     [
+      "chunk_00033",
+      "chunk_00037",
+      "chunk_00032",
+      "chunk_00038",
+      "chunk_00031"
+     ],
+     [
+      "chunk_00040",
+      "chunk_00041",
+      "chunk_00033",
+      "chunk_00032",
+      "chunk_00023"
+     ]
+    ]
+   },
+   "chunks": {
+    "chunk_00031": {
+     "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs. Sentences were encoded using byte-pair encoding [3], which has a shared sourcetarget vocabulary of about 37000 tokens. For English-French, we used the significantly larger WMT 2014 English-French dataset consisting of 36M sentences and split tokens into a 32000 word-piece vocabulary [38]. Sentence pairs were batched together by approximate sequence length. Each training batch contained a set of sentence pairs containing approximately 25000 source tokens and 25000 target tokens.",
+     "role": "training",
+     "type": "text"
+    },
+    "chunk_00001": {
+     "text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+     "role": "abstract",
+     "type": "text"
+    },
+    "chunk_00038": {
+     "text": "For the base models, we used a single model obtained by averaging the last 5 checkpoints, which were written at 10-minute intervals. For the big models, we averaged the last 20 checkpoints. We used beam search with a beam size of 4 and length penalty α = 0.6 [38]. These hyperparameters were chosen after experimentation on the development set. We set the maximum output length during inference to input length + 50, but terminate early when possible [38].\n\nTable 2 summarizes our results and compares our translation quality and training costs to other model architectures from the literature. We estimate the number of floating point operations used to train a model by multiplying the training time, the number of GPUs used, and an estimate of the sustained single-precision floating-point capacity of each GPU 5 .",
+     "role": "results",
+     "type": "text"
+    },
+    "chunk_00003": {
+     "text": "Recurrent neural networks, long short-termmemory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5]. Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15].\n\nRecurrent models typically factor computation along the symbol positions of the input and output sequences. Aligning the positions to steps in computation time, they generate a sequence of hidden states ht, as a function of the previous hidden state ht-1 and the input for position t. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples. Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter. The fundamental constraint of sequential computation, however, remains.",
+     "role": "introduction",
+     "type": "text"
+    },
+    "chunk_00033": {
+     "text": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10-9 . We varied the learning rate over the course of training, according to the formula:\n\n$$lrate = d_\\text{model}^{-0.5} \\cdot \\min(step\\_num^{-0.5}, step\\_num \\cdot warmup\\_steps^{-1.5})$$\n\nThis corresponds to increasing the learning rate linearly for the first warmup_steps training steps, and decreasing it thereafter proportionally to the inverse square root of the step number. We used warmup_steps = 4000.",
+     "role": "training",
+     "type": "text"
+    },
+    "chunk_00043": {
+     "text": "To evaluate if the Transformer can generalize to other tasks we performed experiments on English constituency parsing. This task presents specific challenges: the output is subject to strong structural constraints and is significantly longer than the input. Furthermore, RNN sequence-to-sequence models have not been able to attain state-of-the-art results in small-data regimes [37].\n\nWe trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences. We also trained it in a semi-supervised setting, using the larger high-confidence and BerkleyParser corpora from with approximately 17M sentences [37]. We used a vocabulary of 16K tokens for the WSJ only setting and a vocabulary of 32K tokens for the semi-supervised setting.",
+     "role": "results",
+     "type": "text"
+    },
+    "chunk_00046": {
+     "text": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs surprisingly well, yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar [8].\n\nIn contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the BerkeleyParser [29] even when training only on the WSJ training set of 40K sentences.",
+     "role": "results",
+     "type": "text"
+    },
+    "chunk_00045": {
+     "text": "Table 4: Table 4: The Transformer generalizes well to English constituency parsing (Results are on Section 23 of WSJ)\nColumns: Parser | Training | WSJ 23 F1\nVinyals &Kaiser el al. (2014) — Training: WSJ only, discriminative; WSJ 23 F1: 88.3\nPetrov et al. (2006) — Training: WSJ only, discriminative; WSJ 23 F1: 90.4\nZhu et al. (2013) — Training: WSJ only, discriminative; WSJ 23 F1: 90.4\nDyer et al. (2016) — Training: WSJ only, discriminative; WSJ 23 F1: 91.7\nTransformer (4 layers) — Training: WSJ only, discriminative; WSJ 23 F1: 91.3\nZhu et al. (2013) — Training: semi-supervised; WSJ 23 F1: 91.3\nHuang & Harper (2009) — Training: semi-supervised; WSJ 23 F1: 91.3\nMcClosky et al. (2006) — Training: semi-supervised; WSJ 23 F1: 92.1\nVinyals &Kaiser el al. (2014) — Training: semi-supervised; WSJ 23 F1: 92.1\nTransformer (4 layers) — Training: semi-supervised; WSJ 23 F1: 92.7\nLuong et al. (2015) — Training: multi-task; WSJ 23 F1: 93.0\nDyer et al. (2016) — Training: generative; WSJ 23 F1: 93.3",
+     "role": "results",
+     "type": "table"
+    },
+    "chunk_00035": {
+     "text": "Table 2: Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the English-to-German and English-to-French newstest2014 tests at a fraction of the training cost.\nColumns: Model | BLEU / EN-DE | BLEU / EN-FR | Training Cost (FLOPs) / EN-DE | Training Cost (FLOPs) / EN-FR\nByteNet — BLEU / EN-DE: 23.75\nDeep-Att + PosUnk — BLEU / EN-FR: 39.2; Training Cost (FLOPs) / EN-FR: 1.0 · 1020\nGNMT + RL — BLEU / EN-DE: 24.6; BLEU / EN-FR: 39.92; Training Cost (FLOPs) / EN-DE: 2.3 · 1019; Training Cost (FLOPs) / EN-FR: 1.4 · 1020\nConvS2S — BLEU / EN-DE: 25.16; BLEU / EN-FR: 40.46; Training Cost (FLOPs) / EN-DE: 9.6 · 1018; Training Cost (FLOPs) / EN-FR: 1.5 · 1020\nMoE — BLEU / EN-DE: 26.03; BLEU / EN-FR: 40.56; Training Cost (FLOPs) / EN-DE: 2.0 · 1019; Training Cost (FLOPs) / EN-FR: 1.2 · 1020\nDeep-Att + PosUnk Ensemble — BLEU / EN-FR: 40.4; Training Cost (FLOPs) / EN-FR: 8.0 · 1020\nGNMT + RL Ensemble — BLEU / EN-DE: 26.30; BLEU / EN-FR: 41.16; Training Cost (FLOPs) / EN-DE: 1.8 · 1020; Training Cost (FLOPs) / EN-FR: 1.1 · 1021\nConvS2S Ensemble — BLEU / EN-DE: 26.36; BLEU / EN-FR: 41.29; Training Cost (FLOPs) / EN-DE: 7.7 · 1019; Training Cost (FLOPs) / EN-FR: 1.2 · 1021\nTransformer (base model) — BLEU / EN-DE: 27.3; BLEU / EN-FR: 38.1; Training Cost (FLOPs) / EN-DE: 3.3 · 1018; Training Cost (FLOPs) / EN-FR: 3.3 · 1018\nTransformer (big) — BLEU / EN-DE: 28.4; BLEU / EN-FR: 41.8; Training Cost (FLOPs) / EN-DE: 2.3 · 1019; Training Cost (FLOPs) / EN-FR: 2.3 · 1019",
+     "role": "training",
+     "type": "table"
+    },
+    "chunk_00004": {
+     "text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network.\n\nIn this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output. The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+     "role": "introduction",
+     "type": "text"
+    },
+    "chunk_00025": {
+     "text": "We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training.",
+     "role": "method",
+     "type": "text"
+    },
+    "chunk_00037": {
+     "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is listed in the bottom line of Table 3. Training took 3.5 days on 8 P100 GPUs. Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models.\n\nOn the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0, outperforming all of the previously published single models, at less than 1/4 the training cost of the previous state-of-the-art model. The Transformer (big) model trained for English-to-French used dropout rate Pdrop = 0.1, instead of 0.3.",
+     "role": "results",
+     "type": "text"
+    },
+    "chunk_00036": {
+     "text": "Residual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the sub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the positional encodings in both the encoder and decoder stacks. For the base model, we use a rate of Pdrop = 0.1.\n\nLabel Smoothing During training, we employed label smoothing of value ϵls = 0.1 [36]. This hurts perplexity, as the model learns to be more unsure, but improves accuracy and BLEU score.",
+     "role": "training",
+     "type": "text"
+    },
+    "chunk_00040": {
+     "text": "Table 3: Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base model. All metrics are on the English-to-German translation development set, newstest2013. Listed perplexities are per-wordpiece, according to our byte-pair encoding, and should not be compared to per-word perplexities.\nColumns: col1 | N | d_model | d_ff | h | d_k | d_v | P_{drop} or P_drop | \\epsilon_{ls} or \\epsilon_ls | train steps | PPL (dev) | BLEU (dev) | params \\times 10^6\nbase — N: 6; d_model: 512; d_ff: 2048; h: 8; d_k: 64; d_v: 64; P_{drop} or P_drop: 0.1; \\epsilon_{ls} or \\epsilon_ls: 0.1; train steps: 100K; PPL (dev): 4.92; BLEU (dev): 25.8; params \\times 10^6: 65\n (group: (A)) — h: 1; d_k: 512; d_v: 512; PPL (dev): 5.29; BLEU (dev): 24.9\n (group: (A)) — h: 4; d_k: 128; d_v: 128; PPL (dev): 5.00; BLEU (dev): 25.5\n (group: (A)) — h: 16; d_k: 32; d_v: 32; PPL (dev): 4.91; BLEU (dev): 25.8\n (group: (A)) — h: 32; d_k: 16; d_v: 16; PPL (dev): 5.01; BLEU (dev): 25.4\n (group: (B)) — d_k: 16; PPL (dev): 5.16; BLEU (dev): 25.1; params \\times 10^6: 58\n (group: (B)) — d_k: 32; PPL (dev): 5.01; BLEU (dev): 25.4; params \\times 10^6: 60\n (group: (C)) — N: 2; PPL (dev): 6.11; BLEU (dev): 23.7; params \\times 10^6: 36\n (group: (C)) — N: 4; PPL (dev): 5.19; BLEU (dev): 25.3; params \\times 10^6: 50\n (group: (C)) — N: 8; PPL (dev): 4.88; BLEU (dev): 25.5; params \\times 10^6: 80\n (group: (C)) — d_model: 256; d_k: 32; d_v: 32; PPL (dev): 5.75; BLEU (dev): 24.5; params \\times 10^6: 28\n (group: (C)) — d_model: 1024; d_k: 128; d_v: 128; PPL (dev): 4.66; BLEU (dev): 26.0; params \\times 10^6: 168\n (group: (C)) — d_ff: 1024; PPL (dev): 5.12; BLEU (dev): 25.4; params \\times 10^6: 53\n (group: (C)) — d_ff: 4096; PPL (dev): 4.75; BLEU (dev): 26.2; params \\times 10^6: 90",
+     "role": "method",
+     "type": "table"
+    },
+    "chunk_00030": {
+     "text": "This section describes the training regime for our models.",
+     "role": "training",
+     "type": "text"
+    },
+    "chunk_00041": {
+     "text": "Table 3: Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base model. All metrics are on the English-to-German translation development set, newstest2013. Listed perplexities are per-wordpiece, according to our byte-pair encoding, and should not be compared to per-word perplexities.\nColumns: col1 | N | d_model | d_ff | h | d_k | d_v | P_{drop} or P_drop | \\epsilon_{ls} or \\epsilon_ls | train steps | PPL (dev) | BLEU (dev) | params \\times 10^6\n (group: (D)) — P_{drop} or P_drop: 0.0; PPL (dev): 5.77; BLEU (dev): 24.6\n (group: (D)) — P_{drop} or P_drop: 0.2; PPL (dev): 4.95; BLEU (dev): 25.5\n (group: (D)) — \\epsilon_{ls} or \\epsilon_ls: 0.0; PPL (dev): 4.67; BLEU (dev): 25.3\n (group: (D)) — \\epsilon_{ls} or \\epsilon_ls: 0.2; PPL (dev): 5.47; BLEU (dev): 25.7\npositional embedding instead of sinusoids (group: (E)) — N: positional embedding instead of sinusoids; d_model: positional embedding instead of sinusoids; d_ff: positional embedding instead of sinusoids; h: positional embedding instead of sinusoids; d_k: positional embedding instead of sinusoids; d_v: positional embedding instead of sinusoids; P_{drop} or P_drop: positional embedding instead of sinusoids; \\epsilon_{ls} or \\epsilon_ls: positional embedding instead of sinusoids; train steps: positional embedding instead of sinusoids; PPL (dev): 4.92; BLEU (dev): 25.7\nbig (group: (E)) — N: 6; d_model: 1024; d_ff: 4096; h: 16; P_{drop} or P_drop: 0.3; train steps: 300K; PPL (dev): 4.33; BLEU (dev): 26.4; params \\times 10^6: 213",
+     "role": "method",
+     "type": "table"
+    },
+    "chunk_00002": {
+     "text": "∗Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started the effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and has been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-head attention and the parameter-free position representation and became the other person involved in nearly every detail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and tensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and efficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and implementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating our research.\n\n†Work performed while at Google Brain.\n\n‡Work performed while at Google Research.",
+     "role": "abstract",
+     "type": "text"
+    },
+    "chunk_00032": {
+     "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days).",
+     "role": "training",
+     "type": "text"
+    },
+    "chunk_00044": {
+     "text": "We performed only a small number of experiments to select the dropout, both attention and residual (section 5.4), learning rates and beam size on the Section 22 development set, all other parameters remained unchanged from the English-to-German base translation model. During inference, we increased the maximum output length to input length + 300. We used a beam size of 21 and α = 0.3 for both WSJ only and the semi-supervised setting.",
+     "role": "results",
+     "type": "text"
+    },
+    "chunk_00034": {
+     "text": "We employ three types of regularization during training:",
+     "role": "training",
+     "type": "text"
+    }
+   },
+   "chosen_before": [
+    "chunk_00001",
+    "chunk_00030",
+    "chunk_00031",
+    "chunk_00032",
+    "chunk_00033",
+    "chunk_00035",
+    "chunk_00036"
+   ],
+   "chosen_after": [
+    "chunk_00003",
+    "chunk_00030",
+    "chunk_00031",
+    "chunk_00032",
+    "chunk_00033",
+    "chunk_00035",
+    "chunk_00036"
+   ]
+  },
+  {
+   "paper": "paper2video",
+   "run": "2026-10-15_005323_paper2video_12060",
+   "ranked": [
+    [
+     "chunk_00065",
+     0.1913
+    ],
+    [
+     "chunk_00002",
+     0.0066
+    ],
+    [
+     "chunk_00040",
+     0.0043
+    ],
+    [
+     "chunk_00041",
+     0.0029
+    ],
+    [
+     "chunk_00008",
+     0.002
+    ],
+    [
+     "chunk_00028",
+     0.0019
+    ],
+    [
+     "chunk_00009",
+     0.0011
+    ],
+    [
+     "chunk_00038",
+     0.001
+    ],
+    [
+     "chunk_00046",
+     0.0009
+    ],
+    [
+     "chunk_00011",
+     0.0008
+    ],
+    [
+     "chunk_00059",
+     0.0006
+    ],
+    [
+     "chunk_00018",
+     0.0005
+    ],
+    [
+     "chunk_00033",
+     0.0004
+    ],
+    [
+     "chunk_00022",
+     0.0004
+    ],
+    [
+     "chunk_00010",
+     0.0004
+    ],
+    [
+     "chunk_00024",
+     0.0003
+    ],
+    [
+     "chunk_00021",
+     0.0002
+    ],
+    [
+     "chunk_00030",
+     0.0002
+    ],
+    [
+     "chunk_00016",
+     0.0002
+    ],
+    [
+     "chunk_00019",
+     0.0002
+    ]
+   ],
+   "query_lists": {
+    "procedure": [
+     [
+      "chunk_00030",
+      "chunk_00028",
+      "chunk_00044",
+      "chunk_00010",
+      "chunk_00009"
+     ],
+     [
+      "chunk_00030",
+      "chunk_00063",
+      "chunk_00024",
+      "chunk_00033",
+      "chunk_00087"
+     ]
+    ],
+    "data": [
+     [
+      "chunk_00018",
+      "chunk_00021",
+      "chunk_00067",
+      "chunk_00019",
+      "chunk_00009"
+     ],
+     [
+      "chunk_00019",
+      "chunk_00018",
+      "chunk_00021",
+      "chunk_00006",
+      "chunk_00069"
+     ],
+     [
+      "chunk_00021",
+      "chunk_00069",
+      "chunk_00084",
+      "chunk_00083",
+      "chunk_00004"
+     ]
+    ],
+    "implementation": [
+     [
+      "chunk_00040",
+      "chunk_00018",
+      "chunk_00033",
+      "chunk_00008",
+      "chunk_00024"
+     ],
+     [
+      "chunk_00016",
+      "chunk_00026",
+      "chunk_00087",
+      "chunk_00045",
+      "chunk_00065"
+     ]
+    ]
+   },
+   "chunks": {
+    "chunk_00065": {
+     "text": "The PPT should contain the following chapters (arranged in order), and each chapter must have a clear title and content:\n\nMotivation (research background and problem statement)\n\nRelated work (current status and challenges in the field)\n\nMethod (core technical framework) [The content of the method needs to be introduced in detail, and each part of the method should be introduced on a separate page]\n\nInnovation (differentiation from existing work)\n\nExperimental method (experimental design and process)\n\nExperimental setting (dataset, parameters, environment, etc.)\n\nExperimental results (main experimental results and comparative analysis)\n\nAblation experiment (validation of the role of key modules)\n\nDeficiencies (limitations of current methods)\n\nFuture research (improvement direction or potential application)\n\nEnd slide (Thank you)",
+     "role": "appendix",
+     "type": "text"
+    },
+    "chunk_00002": {
+     "text": "Building on this foundation, we propose PaperTalker, the first multi-agent framework for academic presentation video generation. It integrates slide generation with effective layout refinement by a novel effective Tree Search Visual Choice, cursor grounding, subtitling, speech synthesis, and talking-head rendering, while parallelizing slide-wise generation for efficiency. Experiments on Paper2Video demonstrate that the presentation videos produced by our approach are more faithful and informative than existing baselines, establishing a practical step toward automated and ready-to-use academic video generation. Our dataset, agent, and code are available at https://github.com/showlab/ Paper2Video.",
+     "role": "abstract",
+     "type": "text"
+    },
+    "chunk_00040": {
+     "text": "We evaluate three categories of baselines: (i) End-to-end Methods [31, 10], where natural video generation models produce the presentation video directly from a prompt generated by paper; (ii) Multi-Agent Frameworks [26, 38], which combine slide generation with text-to-speech generation and compose them into a presentation video; and (iii) PaperTalker, our method and its variants. For the VLM and VideoLLM, we choose GPT-4.1 and Gemini-2.5-Flash, respectively, for a favorable efficiency and performance trade-off. We perform inference using eight NVIDIA RTX A6000 GPUs.",
+     "role": "experiments",
+     "type": "text"
+    },
+    "chunk_00041": {
+     "text": "Meta Similarity. We evaluate the alignment of the generated slides, subtitles, and speech with corresponding human-authored ones. For speech, we randomly sample a 10-second audio segment from the video generated by each method and compute the cosine similarity between its embeddings [24] and those of the author's speech. As shown in Table 2, PaperTalker attains the highest scores in both speech and content similarity, demonstrating that its outputs align most closely with human creation among all baselines. We attribute this performance to personalized TTS and our slide-generation design: (i) adopting Beamer, which provides formal, academically styled templates while LATEX automatically arranges content within each slide; and (ii) a tree search visual choice layout refinement that further enforces fine-grained slide layouts as commonly observed in human-authored slides.",
+     "role": "results",
+     "type": "text"
+    },
+    "chunk_00008": {
+     "text": "To effectively generate ready-to-use academic presentation videos, we propose PaperTalker, the first multi-agent framework that enables academic presentation video generation from research papers and speaker identity. It integrates subsequent key modules: (i) Slide Generation. Instead of adopting the commonly used format (e.g., pptx, XML) from a template slide as in [38], we employ LaTeX code for slide generation from sketch, given its formal suitability for academic use and higher efficiency. Specifically, we employ a state-of-the-art Coder to generate code and introduce an effective focused debugging strategy, which iteratively narrows the scope and resolves compilation errors using feedback that indicates the relevant rows. To address the insensitivity of LLMs to fine-grained numerical adjustments, we propose a novel method called Tree Search Visual Choice. This approach systematically explores parameter variations to generate multiple branches, which are then concatenated into a single figure. A VLM is then tasked with selecting the optimal branch, thereby effectively improving element layouts such as figure and font size. (ii) Subtitling and Cursor Grounding.",
+     "role": "introduction",
+     "type": "text"
+    },
+    "chunk_00028": {
+     "text": "Overview. To address these challenges and liberate researchers from the burdensome task of manual video preparation, we introduce PaperTalker, a multi-agent framework designed to automatically generate presentation videos directly from academic papers. As illustrated in Figure 4, to decouple the different roles, making the method scalable and flexible, the pipeline comprises four builders: (i) Slide builder. Given the paper, we first synthesize slides with LATEX code and refine them with compilation feedback to correct grammar and optimize layout; (ii) Subtitle builder. The slides are then processed by a VLM to generate subtitles and sentence-level visual-focus prompts; (iii) Cursor builder. These prompts are then grounded into on-screen cursor coordinates and synchronized with the narration. (iv) Talker builder. Given the voice sample and the portrait of the speaker, text-to-speech and talking-head modules generate a realistic, personalized talker video. For clarity, we denote the paper document, author portrait, and voice sample as D, I, and A, respectively.",
+     "role": "other",
+     "type": "text"
+    },
+    "chunk_00009": {
+     "text": "(ii) Subtitling and Cursor Grounding. We generate subtitles and cursor prompts for each sentence based on the slides. Then we achieve cursor spatial-temporal alignment using Computer-use grounding model [17, 23] models and WhisperX [1] respectively. (iii) Speech Synthesis and Talking-head Rendering. We synthesize personalized speech via text-to-speech models [5] and produce talking-head videos [8, 32] for author presentations. Inspired by human recording practice and the independence between each slide, we parallelize generation across slides, achieving a speedup of more than 6×. We will open-source all our data and codebase to empower the research community.\n\nTo summarize, our contributions are as follows:\n\nWe present Paper2Video, the first high-quality benchmark of 101 papers with author-recorded presentation videos, slides, and speaker metadata, together with evaluation metrics: Meta Similarity, PresentArena, PresentQuiz, and IP Memory.",
+     "role": "introduction",
+     "type": "text"
+    },
+    "chunk_00038": {
+     "text": "Parallel Talkinghead Generation. To balance fidelity and efficiency, we use Hallo2 [8] for head-only synthesis and employ FantasyTalking [32] to support talking generation with upper-body articulation. A persistent challenge is the long generation time: generating only a few minutes of talking-head video typically takes several hours, and some models(e.g., FantasyTalking) do not yet natively support long-video generation. Inspired by the common practice of slide-by-slide recording and the independence between each slide, we synthesize the presenter video on a per-slide basis. Specifically, for each slide Si, given the audio condition ˜ Ai and portrait I, we generate an independent clip Vi and execute these jobs in parallel, markedly reducing generation time: Vi = G( ˜ Ai, I ) , i = 1, . . . , n, where G represents the talking-head generation model. This design is justified because slide transitions are hard scene changes, and the temporal continuity of the presenter across adjacent slides is unnecessary.",
+     "role": "other",
+     "type": "text"
+    },
+    "chunk_00046": {
+     "text": "Human Evaluation. To further assess the quality of the generated presentations from the user perspective, we conducted a human evaluation in which ten participants were provided with each paper along with its corresponding presentation videos generated by different methods. Participants were asked to rank the videos according to their preferences(1(worse) - 5(best)). As shown in Figure 6, human-made videos achieve the highest score, with PaperTalker ranking second and outperforming all other baselines. This demonstrates that presentation videos generated by PaperTalker gain consistently favor from human users over other baselines and comparable to human-made.",
+     "role": "results",
+     "type": "text"
+    },
+    "chunk_00011": {
+     "text": "Recent advances in video diffusion models [2, 31, 14, 15] have substantially improved natural video generation in terms of length, quality, and controllability. However, these end-to-end diffusion models still struggle to produce long videos [10, 32] (e.g., several minutes), handle multiple shots, and support conditioning on multiple images [19]. Moreover, most existing approaches generate only video without aligned audio, leaving a gap for real-world applications. To address these limitations, recent works leverage multi-agent collaboration to generate multi-shot, long video-audio pairs and enable multi-image conditioning. Specifically, for natural videos, MovieAgent [35] adopts a hierarchical CoT planning strategy and leverages LLMs to simulate the roles of a director, screenwriter, storyboard artist, and location manager, thereby enabling long-form movie generation. Alternatively, PresentAgent [26] targets presentation video generation but merely combines PPTAgent [38] with text-to-speech to produce narrated slides.",
+     "role": "related_work",
+     "type": "text"
+    },
+    "chunk_00059": {
+     "text": "This work tackles the long-standing bottleneck of presentation video generation by agent automation. With Paper2Video, we provide the first comprehensive benchmark and well-designed metrics to rigorously evaluate presentation videos in terms of quality, knowledge coverage, and academic memorability. Our proposed PaperTalker framework demonstrates that automated generation of ready-to-use academic presentation videos is both feasible and effective, producing outputs that closely approximate author-recorded presentations while significantly reducing production time by 6 times. We hope our work advances AI for Research and supports scalable scholarly communication.",
+     "role": "conclusion",
+     "type": "text"
+    },
+    "chunk_00018": {
+     "text": "Data Source. We use AI conference papers as the data source for two reasons: (i) they offer high-quality, diverse content across subfields with rich text, figures, and tables; and (ii) the field's rapid growth and open-sharing culture provide plentiful, polished author-recorded presentations and slides on YouTube and SlidesLive. However, complete metadata are often unavailable (e.g., presentation videos, slides, presenter images, and voice samples). We thus manually select papers with relatively complete metadata and supplement missing fields by sourcing presenter images from authors' websites. Overall, we curate 101 peer-reviewed conference papers from the past three years: 41 from machine learning (e.g., NeurIPS, ICLR, ICML), 40 from computer vision (e.g., CVPR, ICCV, ECCV), and 20 from natural language processing(e.g., ACL, EMNLP, NAACL). Each instance includes the paper's full LATEX project and a matched, author-recorded presentation video comprising the slide and talking-head streams with speaker identity (e.g., portrait and voice sample).",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00033": {
+     "text": "Tree Search Visual Choice. After localizing the slides that require refinement, the key challenge is how to adjust their layouts effectively. As LLMs/VLMs fail to perceive real-time visual feedback like human designers, we observe that prompting the them to directly tune numeric layout parameters (e.g., font sizes, margins, figure scales) is ineffective: the models are largely insensitive to small numeric changes, yielding unstable and inefficient refinement, consistent with limitations of the parameter-editing strategy in PPTAgent [38]. To address this limitation, we introduce a visual-selection module for overflowed slides. The module first constructs the neighborhoods of layout variants for the current slide by rule-based adjusting the figure and text parameters, renders each variant to an image, and then uses the VLMs as a judge to score the candidates and select the one with the best layout. Specifically, for text-only slides, we sweep the font size; for slides with",
+     "role": "other",
+     "type": "text"
+    },
+    "chunk_00022": {
+     "text": "Unlike natural video generation, academic presentation videos serve a highly specialized role: they are not merely about visual fidelity but about communicating scholarship. This makes it difficult to directly apply conventional metrics from video synthesis (e.g., FVD, IS, or CLIP-based similarity). Instead, their value lies in how well they disseminate research, amplify scholarly visibility.\n\nFrom this perspective, we argue that a high-quality academic presentation video should be judged along two complementary dimensions (see Figure 3): For the audience: the video is expected to faithfully convey the paper's core ideas(i.e., motivation and contributions), while remaining accessible to audiences. For the author: the video should foreground the authors' intellectual contribution and identity, and enhance the work's visibility and impact. To systematically capture these goals, we introduce tailored evaluation metrics specifically designed for academic presentation videos.",
+     "role": "experiments",
+     "type": "text"
+    },
+    "chunk_00010": {
+     "text": "We propose PaperTalker, the first multi-agent framework for academic presentation video generation. It introduces three key modules: (i) tree search visual choice for fine-grained slide generation; (ii) a GUI-grounding model coupled with WhisperX for spatial-temporal aligned cursor grounding; and (iii) slide-wise parallel generation to improve efficiency.\n\nResults on Paper2Video confirm the effectiveness of PaperTalker, which outperforms human-made presentations by 10% in PresentQuiz accuracy and achieves comparable ratings in user studies, indicating that its quality approaches that of human-created content.",
+     "role": "introduction",
+     "type": "text"
+    },
+    "chunk_00024": {
+     "text": "PresentArena - Which video is better? Similar to the human audience watching the presentation, we employ the VideoLLMs as the proxy audience to conduct pairwise comparisons of presentation videos, where the winning rate serves as the metric. For each pair, the model is queried twice in opposite orders: (A, B) and (B, A). This procedure reduces hallucinations and position bias. The two judgments are then aggregated by averaging to obtain a more stable preference estimation.",
+     "role": "experiments",
+     "type": "text"
+    },
+    "chunk_00021": {
+     "text": "Data Statistics. Overall, Paper2Video covers 101 paper-video pairs spanning diverse topics as shown in Figure 2 (a), ensuring broad coverage across fields. The paper contains 13.3K words(3.3K tokens), 44.7 figures, and 28.7 pages on average, serving as multi-modal long document inputs. As illustrated in Figure 2 (b) and (c), we also report the distributions of slides per presentation and video durations in Paper2Video. On average, presentations contain 16 slides and last 6min 15s, with some samples reaching up to 14 minutes. Although Paper2Video comprises 101 curated presentations, the benchmark is designed to evaluate long-horizon agentic tasks rather than mere video generation.",
+     "role": "data",
+     "type": "text"
+    },
+    "chunk_00030": {
+     "text": "Given the paper D as input, the LLM first produces a draft slide code. We compile this code to collect diagnostics(i.e., errors and warnings). Then, we use the error information to elicit a repaired correct code. This procedure ensures that the generated Beamer code is grammatically correct and effectively leverages and faithfully covers its content.",
+     "role": "other",
+     "type": "text"
+    },
+    "chunk_00016": {
+     "text": "Given a research paper and the author's identity information, our goal is to automatically synthesize an academic presentation video that faithfully conveys the paper's core contributions in an audiencefriendly manner. We identify that a perfect presentation video is usually required to integrate four coordinated components: (i) slides contain well-organized, visually oriented, expressive figures and tables with concise text description; (ii) synchronized subtitles and speech are semantically aligned with the slides, including supplementary details; (iii) presenter should exhibit natural yet professional facial expressions, ideally accompanied by appropriate gestures; and (iv) a cursor indicator serves as an attentional anchor, helping the audience focus and follow the narration.",
+     "role": "experiments",
+     "type": "text"
+    },
+    "chunk_00019": {
+     "text": "Each instance includes the paper's full LATEX project and a matched, author-recorded presentation video comprising the slide and talking-head streams with speaker identity (e.g., portrait and voice sample). For 40% of the data, we additionally collect the original slide files (PDF), enabling direct, reference-based evaluation of slide generation.",
+     "role": "data",
+     "type": "text"
+    }
+   },
+   "chosen_before": [
+    "chunk_00009",
+    "chunk_00018",
+    "chunk_00021",
+    "chunk_00022",
+    "chunk_00030",
+    "chunk_00040",
+    "chunk_00065"
+   ],
+   "chosen_after": [
+    "chunk_00016",
+    "chunk_00018",
+    "chunk_00021",
+    "chunk_00022",
+    "chunk_00030",
+    "chunk_00040",
+    "chunk_00065"
+   ]
+  }
+ ]
+}

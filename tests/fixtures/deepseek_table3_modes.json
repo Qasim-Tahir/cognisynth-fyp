@@ -1,0 +1,123 @@
+{
+ "source": "DeepSeek-OCR paper, Table 3 (OmniDocBench edit distances); rows copied from the round-5 graph payload",
+ "table": {
+  "label": "Table 3",
+  "caption": "Table 3: We use OmniDocBench [27] to test the performance of DeepSeek-OCR on real document parsing tasks. All metrics in the table are edit distances, where smaller values indicate better performance. \"Tokens\" represents the average number of vision tokens used per page, and \" †200dpi \" means using fitz to interpolate the original image to 200dpi. For the DeepSeek-OCR model, the values in parentheses in the \"Tokens\" column represent valid vision tokens, calculated according to Equation 1.",
+  "header_paths": [
+   [
+    "Model"
+   ],
+   [
+    "Tokens"
+   ],
+   [
+    "English",
+    "overall"
+   ],
+   [
+    "English",
+    "formula"
+   ],
+   [
+    "Chinese",
+    "overall"
+   ]
+  ],
+  "rows": [
+   [
+    "Nougat",
+    "2352",
+    "0.452",
+    "0.488",
+    "0.973"
+   ],
+   [
+    "GPT4o",
+    "-",
+    "0.233",
+    "0.425",
+    "0.399"
+   ],
+   [
+    "MinerU2.0",
+    "6790",
+    "0.133",
+    "0.273",
+    "0.238"
+   ],
+   [
+    "dots.ocr †200dpi",
+    "5545",
+    "0.125",
+    "0.329",
+    "0.16"
+   ],
+   [
+    "Tiny",
+    "64",
+    "0.386",
+    "0.469",
+    "0.361"
+   ],
+   [
+    "Small",
+    "100",
+    "0.221",
+    "0.373",
+    "0.284"
+   ],
+   [
+    "Base",
+    "256(182)",
+    "0.137",
+    "0.267",
+    "0.24"
+   ],
+   [
+    "Large",
+    "400(285)",
+    "0.138",
+    "0.277",
+    "0.208"
+   ],
+   [
+    "Gundam",
+    "795",
+    "0.127",
+    "0.269",
+    "0.181"
+   ],
+   [
+    "Gundam-M †200dpi",
+    "1853",
+    "0.123",
+    "0.242",
+    "0.157"
+   ]
+  ],
+  "row_groups": [
+   "End-to-end Models",
+   "End-to-end Models",
+   "End-to-end Models",
+   "End-to-end Models",
+   "DeepSeek-OCR (end2end)",
+   "DeepSeek-OCR (end2end)",
+   "DeepSeek-OCR (end2end)",
+   "DeepSeek-OCR (end2end)",
+   "DeepSeek-OCR (end2end)",
+   "DeepSeek-OCR (end2end)"
+  ]
+ },
+ "rejected_samples": {
+  "noise": [
+   "Tiny",
+   "Small",
+   "Base",
+   "Large"
+  ],
+  "rel_unresolved": [
+   "Tiny SCORED_ON edit distance",
+   "Tiny EVALUATED_ON OmniDocBench"
+  ]
+ }
+}

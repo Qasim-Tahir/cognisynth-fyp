@@ -1,0 +1,38 @@
+{
+  "Architecture": {"encoder": "FooEncoder", "decoder": "MoE decoder", "custom_components": ["4x pooling"]},
+  "Training_Hyperparameters": {"optimizer": "AdamW", "epochs": 2},
+  "Methodology_Techniques": ["Optical compression", "AdamW optimizer", "Forgetting mechanism"],
+  "Datasets_and_Metrics": [
+    {"dataset_name": "Fox", "metrics_found": "600-700 tokens: precision 96.5%, compression 10.5x; 700-800 tokens: precision 93.8%", "type": "evaluation"}
+  ],
+  "Training_Data": [{"dataset_name": "DocBank", "metrics_found": "1M pages", "type": "training"}],
+  "Comparisons": [
+    {"target_model": "FooNet", "baseline_model": "GOT-OCR2.0", "benchmark": "OmniDocBench", "metric": "unspecified",
+     "score": null, "reported_by": "AUTHOR_CLAIMED"},
+    {"target_model": "FooNet", "baseline_model": "BarNet", "benchmark": "Fox", "metric": "precision",
+     "score": 97.3, "reported_by": "AUTHOR_CLAIMED"}
+  ],
+  "Summary_References": {
+    "version": "test/1",
+    "approach": {
+      "required": [
+        {"fact": "Core insight: render text as an image so vision tokens compress it", "source": "chunk_1"},
+        "OCR is the testbed for the compression idea."
+      ],
+      "optional": [{"fact": "The tokenizer has 129k entries", "source": "chunk_9"}]
+    },
+    "contributions": {
+      "required": [
+        {"fact": "A quantitative analysis of vision-text compression on Fox", "source": "chunk_2"},
+        {"fact": "FooEncoder, a low-activation encoder with a 4x pooling stage", "source": "chunk_3"}
+      ]
+    },
+    "evaluation": {
+      "required": [
+        {"fact": "Compression study on the Fox benchmark in two modes", "source": "chunk_4"},
+        {"fact": "OmniDocBench edit distance against pipeline and end-to-end baselines", "source": "chunk_5"}
+      ],
+      "optional": [{"fact": "Per-interval Fox rows", "source": "chunk_4"}]
+    }
+  }
+}

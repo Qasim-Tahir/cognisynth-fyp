@@ -1,0 +1,255 @@
+{
+ "source": "FYP-203: saved field evidence and initial drafts (outputs/runs/<run>/summary_debug_v2.json), whole-summary/1 judge reasons; whole sentences restate the evidence sentence the judge found missing. plan_prompt_* are golden renders.",
+ "cases": [
+  {
+   "paper": "attention",
+   "field": "training",
+   "checks": [
+    {
+     "fact": "For English-French, we used the significantly larger WMT 2014",
+     "numbers_only": "The models were trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs and on the larger WMT 2014 English-French dataset consisting of 36M sentences [E5].",
+     "whole": "The larger WMT 2014 English-French dataset of 36M sentences was split into a 32000 word-piece vocabulary [E5].",
+     "judge": "gt-023: The 36M-sentence dataset and the batch size are given, but the 32000 word-piece vocabulary is not.",
+     "fact_id": "F4"
+    },
+    {
+     "fact": "Residual Dropout We apply dropout",
+     "numbers_only": "Regularization during training employed residual dropout with a rate of Pdrop = 0.1 for the base model, and label smoothing of value ϵls = 0.1 [E10].",
+     "whole": "Residual dropout is applied to the output of each sub-layer, before it is added to the sub-layer input and normalized [E10].",
+     "judge": "gt-026: Pdrop=0.1 and label smoothing 0.1 are given, but the places where dropout is applied and the effect of label smoothing on perplexity, accuracy and BLEU are not.",
+     "fact_id": "F3"
+    }
+   ],
+   "run": "2026-11-18_023638_attention_17127",
+   "system": "Transformer",
+   "chunks": [
+    {
+     "id": "chunk_00001",
+     "text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+     "section": "Abstract",
+     "page": "p.1",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00003",
+     "text": "Recurrent neural networks, long short-termmemory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5]. Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15].\n\nRecurrent models typically factor computation along the symbol positions of the input and output sequences. Aligning the positions to steps in computation time, they generate a sequence of hidden states ht, as a function of the previous hidden state ht-1 and the input for position t. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples. Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter. The fundamental constraint of sequential computation, however, remains.",
+     "section": "1 Introduction",
+     "page": "p.2",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00004",
+     "text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network.\n\nIn this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output. The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+     "section": "1 Introduction",
+     "page": "p.2",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00030",
+     "text": "This section describes the training regime for our models.",
+     "section": "5 Training",
+     "page": "p.7",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00031",
+     "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs. Sentences were encoded using byte-pair encoding [3], which has a shared sourcetarget vocabulary of about 37000 tokens. For English-French, we used the significantly larger WMT 2014 English-French dataset consisting of 36M sentences and split tokens into a 32000 word-piece vocabulary [38]. Sentence pairs were batched together by approximate sequence length. Each training batch contained a set of sentence pairs containing approximately 25000 source tokens and 25000 target tokens.",
+     "section": "5 Training > 5.1 Training Data and Batching",
+     "page": "p.7",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00032",
+     "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds. We trained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the bottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps (3.5 days).",
+     "section": "5 Training > 5.2 Hardware and Schedule",
+     "page": "p.7",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00033",
+     "text": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10-9 . We varied the learning rate over the course of training, according to the formula:\n\n$$lrate = d_\\text{model}^{-0.5} \\cdot \\min(step\\_num^{-0.5}, step\\_num \\cdot warmup\\_steps^{-1.5})$$\n\nThis corresponds to increasing the learning rate linearly for the first warmup_steps training steps, and decreasing it thereafter proportionally to the inverse square root of the step number. We used warmup_steps = 4000.",
+     "section": "5 Training > 5.3 Optimizer",
+     "page": "p.7",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00034",
+     "text": "We employ three types of regularization during training:",
+     "section": "5 Training > 5.4 Regularization",
+     "page": "p.7",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00035",
+     "text": "Table 2: Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the English-to-German and English-to-French newstest2014 tests at a fraction of the training cost.\nColumns: Model | BLEU / EN-DE | BLEU / EN-FR | Training Cost (FLOPs) / EN-DE | Training Cost (FLOPs) / EN-FR\nByteNet — BLEU / EN-DE: 23.75\nDeep-Att + PosUnk — BLEU / EN-FR: 39.2; Training Cost (FLOPs) / EN-FR: 1.0 × 10^20\nGNMT + RL — BLEU / EN-DE: 24.6; BLEU / EN-FR: 39.92; Training Cost (FLOPs) / EN-DE: 2.3 × 10^19; Training Cost (FLOPs) / EN-FR: 1.4 × 10^20\nConvS2S — BLEU / EN-DE: 25.16; BLEU / EN-FR: 40.46; Training Cost (FLOPs) / EN-DE: 9.6 × 10^18; Training Cost (FLOPs) / EN-FR: 1.5 × 10^20\nMoE — BLEU / EN-DE: 26.03; BLEU / EN-FR: 40.56; Training Cost (FLOPs) / EN-DE: 2.0 × 10^19; Training Cost (FLOPs) / EN-FR: 1.2 × 10^20\nDeep-Att + PosUnk Ensemble — BLEU / EN-FR: 40.4; Training Cost (FLOPs) / EN-FR: 8.0 × 10^20\nGNMT + RL Ensemble — BLEU / EN-DE: 26.30; BLEU / EN-FR: 41.16; Training Cost (FLOPs) / EN-DE: 1.8 × 10^20; Training Cost (FLOPs) / EN-FR: 1.1 × 10^21\nConvS2S Ensemble — BLEU / EN-DE: 26.36; BLEU / EN-FR: 41.29; Training Cost (FLOPs) / EN-DE: 7.7 × 10^19; Training Cost (FLOPs) / EN-FR: 1.2 × 10^21\nTransformer (base model) — BLEU / EN-DE: 27.3; BLEU / EN-FR: 38.1; Training Cost (FLOPs) / EN-DE: 3.3 × 10^18; Training Cost (FLOPs) / EN-FR: 3.3 × 10^18\nTransformer (big) — BLEU / EN-DE: 28.4; BLEU / EN-FR: 41.8; Training Cost (FLOPs) / EN-DE: 2.3 × 10^19; Training Cost (FLOPs) / EN-FR: 2.3 × 10^19",
+     "section": "6 Results > 6.1 Machine Translation",
+     "page": "p.8",
+     "type": "table"
+    },
+    {
+     "id": "chunk_00036",
+     "text": "Residual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the sub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the positional encodings in both the encoder and decoder stacks. For the base model, we use a rate of Pdrop = 0.1.\n\nLabel Smoothing During training, we employed label smoothing of value ϵls = 0.1 [36]. This hurts perplexity, as the model learns to be more unsure, but improves accuracy and BLEU score.",
+     "section": "5 Training > 5.4 Regularization",
+     "page": "p.8",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00038",
+     "text": "For the base models, we used a single model obtained by averaging the last 5 checkpoints, which were written at 10-minute intervals. For the big models, we averaged the last 20 checkpoints. We used beam search with a beam size of 4 and length penalty α = 0.6 [38]. These hyperparameters were chosen after experimentation on the development set. We set the maximum output length during inference to input length + 50, but terminate early when possible [38].\n\nTable 2 summarizes our results and compares our translation quality and training costs to other model architectures from the literature. We estimate the number of floating point operations used to train a model by multiplying the training time, the number of GPUs used, and an estimate of the sustained single-precision floating-point capacity of each GPU 5 .",
+     "section": "6 Results > 6.1 Machine Translation",
+     "page": "p.8",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00043",
+     "text": "To evaluate if the Transformer can generalize to other tasks we performed experiments on English constituency parsing. This task presents specific challenges: the output is subject to strong structural constraints and is significantly longer than the input. Furthermore, RNN sequence-to-sequence models have not been able to attain state-of-the-art results in small-data regimes [37].\n\nWe trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences. We also trained it in a semi-supervised setting, using the larger high-confidence and BerkleyParser corpora from with approximately 17M sentences [37]. We used a vocabulary of 16K tokens for the WSJ only setting and a vocabulary of 32K tokens for the semi-supervised setting.",
+     "section": "6 Results > 6.3 English Constituency Parsing",
+     "page": "p.9",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00045",
+     "text": "Table 4: Table 4: The Transformer generalizes well to English constituency parsing (Results are on Section 23 of WSJ)\nColumns: Parser | Training | WSJ 23 F1\nVinyals &Kaiser el al. (2014) — Training: WSJ only, discriminative; WSJ 23 F1: 88.3\nPetrov et al. (2006) — Training: WSJ only, discriminative; WSJ 23 F1: 90.4\nZhu et al. (2013) — Training: WSJ only, discriminative; WSJ 23 F1: 90.4\nDyer et al. (2016) — Training: WSJ only, discriminative; WSJ 23 F1: 91.7\nTransformer (4 layers) — Training: WSJ only, discriminative; WSJ 23 F1: 91.3\nZhu et al. (2013) — Training: semi-supervised; WSJ 23 F1: 91.3\nHuang & Harper (2009) — Training: semi-supervised; WSJ 23 F1: 91.3\nMcClosky et al. (2006) — Training: semi-supervised; WSJ 23 F1: 92.1\nVinyals &Kaiser el al. (2014) — Training: semi-supervised; WSJ 23 F1: 92.1\nTransformer (4 layers) — Training: semi-supervised; WSJ 23 F1: 92.7\nLuong et al. (2015) — Training: multi-task; WSJ 23 F1: 93.0\nDyer et al. (2016) — Training: generative; WSJ 23 F1: 93.3",
+     "section": "6 Results > 6.3 English Constituency Parsing",
+     "page": "p.10",
+     "type": "table"
+    },
+    {
+     "id": "chunk_00046",
+     "text": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs surprisingly well, yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar [8].\n\nIn contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the BerkeleyParser [29] even when training only on the WSJ training set of 40K sentences.",
+     "section": "6 Results > 6.3 English Constituency Parsing",
+     "page": "p.10",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00047",
+     "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.\n\nFor translation tasks, the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers. On both WMT 2014 English-to-German and WMT 2014 English-to-French translation tasks, we achieve a new state of the art. In the former task our best model outperforms even all previously reported ensembles.\n\nWe are excited about the future of attention-based models and plan to apply them to other tasks. We plan to extend the Transformer to problems involving input and output modalities other than text and to investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs such as images, audio and video. Making generation less sequential is another research goals of ours.\n\nThe code we used to train and evaluate our models is available at https://github.com/ tensorflow/tensor2tensor.",
+     "section": "7 Conclusion",
+     "page": "p.10",
+     "type": "text"
+    }
+   ],
+   "draft": "The models were trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs and on the larger WMT 2014 English-French dataset consisting of 36M sentences [E5]. For English constituency parsing, a 4-layer transformer was trained on the Wall Street Journal (WSJ) portion of the Penn Treebank with about 40K training sentences, and in a semi-supervised setting using corpora with approximately 17M sentences [E12]. Each training batch contained a set of sentence pairs containing approximately 25000 source tokens and 25000 target tokens [E5]. Training was performed on one machine with 8 NVIDIA P100 GPUs [E6]. The base models were trained for a total of 100,000 steps or 12 hours, where each training step took about 0.4 seconds, and the big models were trained for 300,000 steps (3.5 days) [E6]. Optimization used the Adam optimizer with β1 = 0.9, β2 = 0.98 and ϵ = 10-9, and varied the learning rate with warmup_steps = 4000 [E7]. Regularization during training employed residual dropout with a rate of Pdrop = 0.1 for the base model, and label smoothing of value ϵls = 0.1 [E10].",
+   "plan_prompt_on": "FACT PLAN (the supported facts this answer must keep, most important first)\nRequired:\n- F1 [E5] data, Training Data and Batching: 4.5 million sentence pairs; key terms: dataset (\"We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs.\")\n- F2 [E1] implementation, Abstract: 3.5 days; eight GPUs; value 41.8; key terms (comparison, condition): establishes, single-model, fraction, literature (\"On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature.\")\n- F3 [E10] regularization, Regularization: Dropout; key terms (condition, structure): apply, sub-layer, added, normalized (\"Residual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the sub-layer input and normalized.\")\n- F4 [E5] data, Training Data and Batching: 36M; value 32000; key terms: dataset, split, word-piece, vocabulary (\"For English-French, we used the significantly larger WMT 2014 English-French dataset consisting of 36M sentences and split tokens into a 32000 word-piece vocabulary [38].\")\n- F5 [E5] implementation, Training Data and Batching: 25000 source tokens; key terms: batch, sentence, pairs, target (\"Each training batch contained a set of sentence pairs containing approximately 25000 source tokens and 25000 target tokens.\")\n- F6 [E10] regularization, Regularization: Pdrop = 0.1; key terms (condition): base, model, rate (\"For the base model, we use a rate of Pdrop = 0.1.\")\n- F7 [E12] data, English Constituency Parsing: 17M; key terms: semi-supervised, setting, high-confidence, corpora (\"We also trained it in a semi-supervised setting, using the larger high-confidence and BerkleyParser corpora from with approximately 17M sentences [37].\")\n- F8 [E6] implementation, Hardware and Schedule: 8 NVIDIA P100 GPUs; P100 GPUs; key terms: models, machine (\"We trained our models on one machine with 8 NVIDIA P100 GPUs.\")\n- F9 [E10] regularization, Regularization: label smoothing of value ϵls = 0.1 (\"Label Smoothing During training, we employed label smoothing of value ϵls = 0.1 [36].\")\n- F10 [E6] implementation, Hardware and Schedule: 0.4 seconds; key terms: base, models, hyperparameters, step (\"For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.\")\n- F11 [E6] implementation, Hardware and Schedule: 100,000 steps; 12 hours; key terms: base, models (\"We trained the base models for a total of 100,000 steps or 12 hours.\")\n- F12 [E7] implementation, Optimizer: Adam optimizer; value 0.9; value 0.98 (\"We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10-9 .\")\nOptional, only if words remain:\n- F13 [E6] implementation, Hardware and Schedule: 1.0 seconds; key terms: bottom, line, step, time (\"For our big models,(described on the bottom line of table 3), step time was 1.0 seconds.\")\n- F14 [E6] implementation, Hardware and Schedule: 300,000 steps; 3.5 days; key terms: models (\"The big models were trained for 300,000 steps (3.5 days).\")\nState every required fact whole: its subject and stage, each value with its unit exactly as the evidence gives it, and its key terms, which say what the values mean: the mechanism (how or why), the condition (when, for which setting or split), the comparison (against what) or the formula the fact gives. A sentence that lists a fact's values without its key terms does not state the fact. Cite the fact's evidence id. To stay within the word limit, leave out optional facts, restatements and remarks about what the excerpts do not cover; join two facts in one clause only when each keeps its key terms.\nName every training method a fact lists (optimizer, learning-rate schedule, parallelism) as the evidence names it, in the clause with that stage's settings.",
+   "plan_prompt_off": "FACT PLAN (the supported facts this answer must keep, most important first)\nRequired:\n- F1 [E5] data, Training Data and Batching: 4.5 million sentence pairs (\"We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs.\")\n- F2 [E1] implementation, Abstract: 3.5 days; eight GPUs (\"On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after ...\")\n- F3 [E10] regularization, Regularization: Dropout (\"Residual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the sub-layer input and normalized.\")\n- F4 [E5] data, Training Data and Batching: 36M (\"For English-French, we used the significantly larger WMT 2014 English-French dataset consisting of 36M sentences and split tokens into a ...\")\n- F5 [E5] implementation, Training Data and Batching: 25000 source tokens (\"Each training batch contained a set of sentence pairs containing approximately 25000 source tokens and 25000 target tokens.\")\n- F6 [E10] regularization, Regularization: Pdrop = 0.1 (\"For the base model, we use a rate of Pdrop = 0.1.\")\n- F7 [E12] data, English Constituency Parsing: 17M (\"We also trained it in a semi-supervised setting, using the larger high-confidence and BerkleyParser corpora from with approximately 17M ...\")\n- F8 [E6] implementation, Hardware and Schedule: 8 NVIDIA P100 GPUs; P100 GPUs (\"We trained our models on one machine with 8 NVIDIA P100 GPUs.\")\n- F9 [E10] regularization, Regularization: label smoothing of value ϵls = 0.1 (\"Label Smoothing During training, we employed label smoothing of value ϵls = 0.1 [36].\")\n- F10 [E6] implementation, Hardware and Schedule: 0.4 seconds (\"For our base models using the hyperparameters described throughout the paper, each training step took about 0.4 seconds.\")\n- F11 [E6] implementation, Hardware and Schedule: 100,000 steps; 12 hours (\"We trained the base models for a total of 100,000 steps or 12 hours.\")\n- F12 [E7] implementation, Optimizer: Adam optimizer (\"We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10-9 .\")\nOptional, only if words remain:\n- F13 [E6] implementation, Hardware and Schedule: 1.0 seconds (\"For our big models,(described on the bottom line of table 3), step time was 1.0 seconds.\")\n- F14 [E6] implementation, Hardware and Schedule: 300,000 steps; 3.5 days (\"The big models were trained for 300,000 steps (3.5 days).\")\nState every required fact with its subject and stage, and each number with its unit exactly as the evidence gives it; cite the fact's evidence id. Leave out restatements and remarks about what the excerpts do not cover.\nThe required facts are a floor, not the whole answer: when they leave words unused, add the optional facts, then answer the rest of the question from the evidence.\nName every training method a fact lists (optimizer, learning-rate schedule, parallelism) as the evidence names it, in the clause with that stage's settings."
+  },
+  {
+   "paper": "lora",
+   "field": "training",
+   "checks": [
+    {
+     "fact": "First, we use the same batch size for all tasks",
+     "numbers_only": "RoBERTa experiments use a sequence length of 128 [E4].",
+     "whole": "RoBERTa uses the same batch size for all tasks and a sequence length of 128 to match the adapter baselines [E4].",
+     "judge": "gt-023: The MNLI checkpoint initialization is not mentioned. Only the sequence length of 128 for RoBERTa appears.",
+     "fact_id": "F2"
+    }
+   ],
+   "run": "2026-11-19_224346_lora_4439",
+   "system": "LoRA",
+   "chunks": [
+    {
+     "id": "chunk_00028",
+     "text": "Table 2: Table 2: RoBERTabase, RoBERTalarge, and DeBERTaXXL with different adaptation methods on the GLUE benchmark. We report the overall (matched and mismatched) accuracy for MNLI, Matthew's correlation for CoLA, Pearson correlation for STS-B, and accuracy for other tasks. Higher is better for all metrics. * indicates numbers published in prior works. † indicates runs configured in a setup similar to Houlsby et al. (2019) for a fair comparison.\nColumns: Model &Method | # Trainable Parameters | MNLI | SST-2 | MRPC | CoLA | QNLI | QQP | RTE | STS-B | Avg.\nRoBbase (FT)* — # Trainable Parameters: 125.0M; MNLI: 87.6; SST-2: 94.8; MRPC: 90.2; CoLA: 63.6; QNLI: 92.8; QQP: 91.9; RTE: 78.7; STS-B: 91.2; Avg.: 86.4\nRoBbase (BitFit)* — # Trainable Parameters: 0.1M; MNLI: 84.7; SST-2: 93.7; MRPC: 92.7; CoLA: 62.0; QNLI: 91.8; QQP: 84.0; RTE: 81.5; STS-B: 90.8; Avg.: 85.2\nRoBbase (Adpt D )* — # Trainable Parameters: 0.3M; MNLI: 87.1±.0; SST-2: 94.2±.1; MRPC: 88.5±1.1; CoLA: 60.8±.4; QNLI: 93.1±.1; QQP: 90.2±.0; RTE: 71.5±2.7; STS-B: 89.7±.3; Avg.: 84.4\nRoBbase (Adpt D )* — # Trainable Parameters: 0.9M; MNLI: 87.3±.1; SST-2: 94.7±.3; MRPC: 88.4±.1; CoLA: 62.6±.9; QNLI: 93.0±.2; QQP: 90.6±.0; RTE: 75.9±2.2; STS-B: 90.3±.1; Avg.: 85.4\nRoBbase (LoRA) — # Trainable Parameters: 0.3M; MNLI: 87.5±.3; SST-2: 95.1±.2; MRPC: 89.7±.7; CoLA: 63.4±1.2; QNLI: 93.3±.3; QQP: 90.8±.1; RTE: 86.6±.7; STS-B: 91.5±.2; Avg.: 87.2\nRoBlarge (FT)* — # Trainable Parameters: 355.0M; MNLI: 90.2; SST-2: 96.4; MRPC: 90.9; CoLA: 68.0; QNLI: 94.7; QQP: 92.2; RTE: 86.6; STS-B: 92.4; Avg.: 88.9\nRoBlarge (LoRA) — # Trainable Parameters: 0.8M; MNLI: 90.6±.2; SST-2: 96.2±.5; MRPC: 90.9±1.2; CoLA: 68.2±1.9; QNLI: 94.9±.3; QQP: 91.6±.1; RTE: 87.4±2.5; STS-B: 92.6±.2; Avg.: 89.0",
+     "section": "5 EMPIRICAL EXPERIMENTS > 5.2 ROBERTA BASE/LARGE",
+     "page": "p.6",
+     "type": "table"
+    },
+    {
+     "id": "chunk_00029",
+     "text": "Table 2: Table 2: RoBERTabase, RoBERTalarge, and DeBERTaXXL with different adaptation methods on the GLUE benchmark. We report the overall (matched and mismatched) accuracy for MNLI, Matthew's correlation for CoLA, Pearson correlation for STS-B, and accuracy for other tasks. Higher is better for all metrics. * indicates numbers published in prior works. † indicates runs configured in a setup similar to Houlsby et al. (2019) for a fair comparison.\nColumns: Model &Method | # Trainable Parameters | MNLI | SST-2 | MRPC | CoLA | QNLI | QQP | RTE | STS-B | Avg.\nRoBlarge (Adpt P )† — # Trainable Parameters: 3.0M; MNLI: 90.2±.3; SST-2: 96.1±.3; MRPC: 90.2±.7; CoLA: 68.3±1.0; QNLI: 94.8±.2; QQP: 91.9±.1; RTE: 83.8±2.9; STS-B: 92.1±.7; Avg.: 88.4\nRoBlarge (Adpt P )† — # Trainable Parameters: 0.8M; MNLI: 90.5±.3; SST-2: 96.6±.2; MRPC: 89.7±1.2; CoLA: 67.8±2.5; QNLI: 94.8±.3; QQP: 91.7±.2; RTE: 80.1±2.9; STS-B: 91.9±.4; Avg.: 87.9\nRoBlarge (Adpt H )† — # Trainable Parameters: 6.0M; MNLI: 89.9±.5; SST-2: 96.2±.3; MRPC: 88.7±2.9; CoLA: 66.5±4.4; QNLI: 94.7±.2; QQP: 92.1±.1; RTE: 83.4±1.1; STS-B: 91.0±1.7; Avg.: 87.8\nRoBlarge (Adpt H )† — # Trainable Parameters: 0.8M; MNLI: 90.3±.3; SST-2: 96.3±.5; MRPC: 87.7±1.7; CoLA: 66.3±2.0; QNLI: 94.7±.2; QQP: 91.5±.1; RTE: 72.9±2.9; STS-B: 91.5±.5; Avg.: 86.4\nRoBlarge (LoRA)† — # Trainable Parameters: 0.8M; MNLI: 90.6±.2; SST-2: 96.2±.5; MRPC: 90.2±1.0; CoLA: 68.2±1.9; QNLI: 94.8±.3; QQP: 91.6±.2; RTE: 85.2±1.1; STS-B: 92.3±.5; Avg.: 88.6\nDeBXXL (FT)* — # Trainable Parameters: 1500.0M; MNLI: 91.8; SST-2: 97.2; MRPC: 92.0; CoLA: 72.0; QNLI: 96.0; QQP: 92.7; RTE: 93.9; STS-B: 92.9; Avg.: 91.1",
+     "section": "5 EMPIRICAL EXPERIMENTS > 5.2 ROBERTA BASE/LARGE",
+     "page": "p.6",
+     "type": "table"
+    },
+    {
+     "id": "chunk_00035",
+     "text": "Table 3: Table 3: GPT-2 medium (M) and large (L) with different adaptation methods on the E2E NLG Challenge. For all metrics, higher is better. LoRA outperforms several baselines with comparable or fewer trainable parameters. Confidence intervals are shown for experiments we ran. * indicates numbers published in prior works.\nColumns: Model & Method | # Trainable Parameters | E2E NLG Challenge / BLEU | E2E NLG Challenge / NIST | E2E NLG Challenge / MET | E2E NLG Challenge / ROUGE-L | E2E NLG Challenge / CIDEr\nGPT-2 M (PreLayer)* — # Trainable Parameters: 0.35M; E2E NLG Challenge / BLEU: 69.7; E2E NLG Challenge / NIST: 8.81; E2E NLG Challenge / MET: 46.1; E2E NLG Challenge / ROUGE-L: 71.4; E2E NLG Challenge / CIDEr: 2.49\nGPT-2 M (LoRA) — # Trainable Parameters: 0.35M; E2E NLG Challenge / BLEU: 70.4±.1; E2E NLG Challenge / NIST: 8.85±.02; E2E NLG Challenge / MET: 46.8±.2; E2E NLG Challenge / ROUGE-L: 71.8±.1; E2E NLG Challenge / CIDEr: 2.53±.02\nGPT-2 L (FT)* — # Trainable Parameters: 774.03M; E2E NLG Challenge / BLEU: 68.5; E2E NLG Challenge / NIST: 8.78; E2E NLG Challenge / MET: 46.0; E2E NLG Challenge / ROUGE-L: 69.9; E2E NLG Challenge / CIDEr: 2.45\nGPT-2 L (Adapter L ) — # Trainable Parameters: 0.88M; E2E NLG Challenge / BLEU: 69.1±.1; E2E NLG Challenge / NIST: 8.68±.03; E2E NLG Challenge / MET: 46.3±.0; E2E NLG Challenge / ROUGE-L: 71.4±.2; E2E NLG Challenge / CIDEr: 2.49±.0\nGPT-2 L (Adapter L ) — # Trainable Parameters: 23.00M; E2E NLG Challenge / BLEU: 68.9±.3; E2E NLG Challenge / NIST: 8.70±.04; E2E NLG Challenge / MET: 46.1±.1; E2E NLG Challenge / ROUGE-L: 71.3±.2; E2E NLG Challenge / CIDEr: 2.45±.02",
+     "section": "5 EMPIRICAL EXPERIMENTS > 5.4 GPT-2 MEDIUM/LARGE",
+     "page": "p.7",
+     "type": "table"
+    },
+    {
+     "id": "chunk_00037",
+     "text": "RoBERTa (Liu et al., 2019) optimized the pre-training recipe originally proposed in BERT (Devlin et al., 2019a) and boosted the latter's task performance without introducing many more trainable parameters. While RoBERTa has been overtaken by much larger models on NLP leaderboards such as the GLUE benchmark (Wang et al., 2019) in recent years, it remains a competitive and popular pre-trained model for its size among practitioners. We take the pre-trained RoBERTa base (125M) and RoBERTa large (355M) from the HuggingFace Transformers library (Wolf et al., 2020) and evaluate the performance of different efficient adaptation approaches on tasks from the GLUE benchmark. We also replicate Houlsby et al. (2019) and Pfeiffer et al. (2021) according to their setup. To ensure a fair comparison, we make two crucial changes to how we evaluate LoRA when comparing with adapters. First, we use the same batch size for all tasks and use a sequence length of 128 to match the adapter baselines. Second, we initialize the model to the pre-trained model for MRPC, RTE, and STS-B, not a model already adapted to MNLI like the fine-tuning baseline.",
+     "section": "5 EMPIRICAL EXPERIMENTS > 5.2 ROBERTA BASE/LARGE",
+     "page": "p.7",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00038",
+     "text": "Second, we initialize the model to the pre-trained model for MRPC, RTE, and STS-B, not a model already adapted to MNLI like the fine-tuning baseline. Runs following this more restricted setup from Houlsby et al. (2019) are labeled with †. The result is presented in Table 2 (Top Three Sections). See Section D.1 for details on the hyperparameters used.",
+     "section": "5 EMPIRICAL EXPERIMENTS > 5.2 ROBERTA BASE/LARGE",
+     "page": "p.7",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00042",
+     "text": "As a final stress test for LoRA, we scale up to GPT-3 with 175 billion parameters. Due to the high training cost, we only report the typical standard deviation for a given task over random seeds, as opposed to providing one for every entry. See Section D.4 for details on the hyperparameters used.\n\nAs shown in Table 4, LoRA matches or exceeds the fine-tuning baseline on all three datasets. Note that not all methods benefit monotonically from having more trainable parameters, as shown in Figure 2. We observe a significant performance drop when we use more than 256 special tokens for prefix-embedding tuning or more than 32 special tokens for prefix-layer tuning. This corroborates similar observations in Li & Liang (2021). While a thorough investigation into this phenomenon is out-of-scope for this work, we suspect that having more special tokens causes the input distribution to shift further away from the pre-training data distribution. Separately, we investigate the performance of different adaptation approaches in the low-data regime in Section F.3.",
+     "section": "5 EMPIRICAL EXPERIMENTS > 5.5 SCALING UP TO GPT-3 175B",
+     "page": "p.8",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00067",
+     "text": "Few-shot learning, or prompt engineering, is very advantageous when we only have a handful of training samples. However, in practice, we can often afford to curate a few thousand or more training examples for performance-sensitive applications. As shown in Table 8, fine-tuning improves the model performance drastically compared to few-shot learning on datasets large and small. We take the GPT-3 few-shot result on RTE from the GPT-3 paper (Brown et al., 2020). For MNLI-matched, we use two demonstrations per class and six in-context examples in total.",
+     "section": "A LARGE LANGUAGE MODELS STILL NEED PARAMETER UPDATES",
+     "page": "p.16",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00073",
+     "text": "SAMSum is introduced in Gliwa et al. (2019) and contains 14, 732/819 training/test examples. It consists of staged chat conversations between two people and corresponding abstractive summaries written by linguists. We encode context as \"\\n\" concatenated utterances followed by a \"\\n\\n\", and target as y = {summary}. The dataset is released under the non-commercial licence: Creative Commons BY-NC-ND 4.0.\n\nE2E NLG Challenge was first introduced in Novikova et al. (2017) as a dataset for training end-toend, data-driven natural language generation systems and is commonly used for data-to-text evaluation. The E2E dataset consists of roughly 42, 000 training, 4, 600 validation, and 4, 600 test examples from the restaurant domain. Each source table used as input can have multiple references. Each sample input (x, y) consists of a sequence of slot-value pairs, along with a corresponding natural language reference text. The dataset is released under Creative Commons BY-NC-SA 4.0.",
+     "section": "C DATASET DETAILS",
+     "page": "p.18",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00077",
+     "text": "Table 9: Table 9: The hyperparameters we used for RoBERTa on the GLUE benchmark.\nColumns: Method | Dataset | MNLI | SST-2 | MRPC | CoLA | QNLI | QQP | RTE | STS-B\n — Dataset: Optimizer Warmup Ratio LR Schedule; CoLA: AdamW 0.06 Linear; QNLI: AdamW 0.06 Linear\nRoBERTa base LoRA — Dataset: Batch Size # Epochs Learning Rate LoRA Config. LoRA α Max Seq. Len.; MNLI: 16 30 5E-04; SST-2: 16 60 5E-04; MRPC: 16 30 4E-04; CoLA: 32 80 4E-04 rq = 8 512; QNLI: 32 25 4E-04 rv = 8; QQP: 16 25 5E-04; RTE: 32 80 5E-04; STS-B: 16 40 4E-04\nRoBERTa large LoRA — Dataset: Batch Size # Epochs Learning Rate LoRA Config. LoRA α Max Seq. Len.; MNLI: 4 10 3E-04 128; SST-2: 4 10 4E-04 128; MRPC: 4 20 3E-04 512; CoLA: 4 20 2E-04 rq = rv 16 128; QNLI: 4 10 2E-04 = 8 512; QQP: 4 20 3E-04 512; RTE: 8 20 4E-04 512; STS-B: 8 30 2E-04 512\nRoBERTa large LoRA† — Dataset: Batch Size # Epochs Learning Rate LoRA Config. LoRA α Max Seq. Len.; MNLI: 10 3E-04; SST-2: 10 4E-04; MRPC: 20 3E-04; CoLA: 4 20 2E-04 rq = rv 16 128; QNLI: 10 2E-04 = 8; QQP: 20 3E-04; RTE: 20 4E-04; STS-B: 10 2E-04\nRoBERTa large Adpt P (3M)† — Dataset: Batch Size # Epochs Learning Rate Bottleneck r Max Seq. Len.; MNLI: 10 3E-05; SST-2: 20 3E-05; MRPC: 20 3E-04; CoLA: 32 20 3E-04 64 128; QNLI: 10 3E-04; QQP: 20 3E-04; RTE: 20 3E-04; STS-B: 20 3E-04\nRoBERTa large Adpt P (0.8M)† — Dataset: Batch Size # Epochs Learning Rate Bottleneck r Max Seq. Len.; MNLI: 5 3E-04; SST-2: 20 3E-04; MRPC: 20 3E-04; CoLA: 32 20 3E-04 16 128; QNLI: 10 3E-04; QQP: 20 3E-04; RTE: 20 3E-04; STS-B: 20 3E-04\nRoBERTa large Adpt H (6M)† — Dataset: Batch Size # Epochs Learning Rate Bottleneck r Max Seq. Len.; MNLI: 10 3E-05; SST-2: 5 3E-04; MRPC: 10 3E-04; CoLA: 32 10 3E-04 64 128; QNLI: 5 3E-04; QQP: 20 3E-04; RTE: 20 3E-04; STS-B: 10 3E-04",
+     "section": "D HYPERPARAMETERS USED IN EXPERIMENTS > D.1 ROBERTA",
+     "page": "p.19",
+     "type": "table"
+    },
+    {
+     "id": "chunk_00078",
+     "text": "Table 9: Table 9: The hyperparameters we used for RoBERTa on the GLUE benchmark.\nColumns: Method | Dataset | MNLI | SST-2 | MRPC | CoLA | QNLI | QQP | RTE | STS-B\nRoBERTa large Adpt H (0.8M)† — Dataset: Batch Size # Epochs Learning Rate Bottleneck r Max Seq. Len.; MNLI: 10 3E-04; SST-2: 5 3E-04; MRPC: 10 3E-04; CoLA: 32 10 3E-04 8 128; QNLI: 5 3E-04; QQP: 20 3E-04; RTE: 20 3E-04; STS-B: 10 3E-04",
+     "section": "D HYPERPARAMETERS USED IN EXPERIMENTS > D.1 ROBERTA",
+     "page": "p.19",
+     "type": "table"
+    },
+    {
+     "id": "chunk_00079",
+     "text": "We train all of our GPT-2 models using AdamW (Loshchilov & Hutter, 2017) with a linear learning rate schedule for 5 epochs. We use the batch size, learning rate, and beam search beam size described in Li & Liang (2021). Accordingly, we also tune the above hyperparameters for LoRA. We report the mean over 3 random seeds; the result for each run is taken from the best epoch. The hyperparameters used for LoRA in GPT-2 are listed in Table 11. For those used for other baselines, see Li & Liang (2021).",
+     "section": "D HYPERPARAMETERS USED IN EXPERIMENTS > D.3 GPT-2",
+     "page": "p.19",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00080",
+     "text": "For all GPT-3 experiments, we train using AdamW (Loshchilov & Hutter, 2017) for 2 epochs with a batch size of 128 samples and a weight decay factor of 0.1. We use a sequence length of 384 for WikiSQL (Zhong et al., 2017), 768 for MNLI (Williams et al., 2018), and 2048 for SAMSum (Gliwa et al., 2019). We tune learning rate for all method-dataset combinations. See Section D.4 for more details on the hyperparameters used. For prefix-embedding tuning, we find the optimal lp and li to be 256 and 8, respectively, totalling 3.2M trainable parameters. We use lp = 8 and li = 8 for prefix-layer tuning with 20.2M trainable parameters to obtain the overall best performance. We present two parameter budgets for LoRA: 4.7M (rq = rv = 1 or rv = 2) and 37.7M (rq = rv = 8 or rq = rk = rv = ro = 2). We report the best validation performance from each run. The training hyperparameters used in our GPT-3 experiments are listed in Table 12.",
+     "section": "D HYPERPARAMETERS USED IN EXPERIMENTS > D.4 GPT-3",
+     "page": "p.19",
+     "type": "text"
+    },
+    {
+     "id": "chunk_00082",
+     "text": "Table 11: Table 11: The hyperparameters for GPT-2 LoRA on E2E, WebNLG and DART.\nColumns: Dataset / Optimizer Weight Decay Dropout Prob Batch Size # Epoch Warmup Steps Learning Rate Schedule Label Smooth Learning Rate Adaptation LoRA α | E2E / Training / 0.01 0.1 0.1 / Inference | WebNLG / Training / AdamW 0.01 0.1 8 5 500 Linear 0.1 0.0002 rq = rv = 4 32 / Inference | DART / Training / 0.0 0.0 0.0 / Inference\nBeam Size Length Penalty no repeat ngram size — E2E / Training / 0.01 0.1 0.1 / Inference: 0.9; WebNLG / Training / AdamW 0.01 0.1 8 5 500 Linear 0.1 0.0002 rq = rv = 4 32 / Inference: 10 0.8 4; DART / Training / 0.0 0.0 0.0 / Inference: 0.8",
+     "section": "D HYPERPARAMETERS USED IN EXPERIMENTS > D.3 GPT-2",
+     "page": "p.20",
+     "type": "table"
+    },
+    {
+     "id": "chunk_00084",
+     "text": "Table 12: Table 12: The training hyperparameters used for different GPT-3 adaption methods. We use the same hyperparameters for all datasets after tuning learning rate.\nColumns: Hyperparameters | Fine-Tune | PreEmbed | PreLayer | BitFit | Adapter H | LoRA\nOptimizer Batch Size # Epoch Warmup Tokens LR Schedule — PreLayer: AdamW 128 2 250,000 Linear\nLearning Rate — Fine-Tune: 5.00E-06; PreEmbed: 5.00E-04; PreLayer: 1.00E-04; BitFit: 1.6E-03; Adapter H: 1.00E-04; LoRA: 2.00E-04",
+     "section": "D HYPERPARAMETERS USED IN EXPERIMENTS > D.4 GPT-3",
+     "page": "p.21",
+     "type": "table"
+    }
+   ],
+   "draft": "The E2E dataset consists of roughly 42,000 training, 4,600 validation, and 4,600 test examples from the restaurant domain [E8]. RoBERTa experiments use a sequence length of 128 [E4]. GPT-2 models are trained using AdamW with a linear learning rate schedule for 5 epochs [E11]. GPT-3 experiments are trained using AdamW for 2 epochs with a batch size of 128 samples and a weight decay factor of 0.1 [E12]. GPT-3 experiments use a sequence length of 384 for WikiSQL, 768 for MNLI, and 2048 for SAMSum [E12].",
+   "plan_prompt_on": "FACT PLAN (the supported facts this answer must keep, most important first)\nRequired:\n- F1 [E8] data, C DATASET DETAILS: 600 test examples; value 42; key terms (structure): dataset, validation, restaurant, domain (\"The E2E dataset consists of roughly 42, 000 training, 4, 600 validation, and 4, 600 test examples from the restaurant domain.\")\n- F2 [E4] implementation, ROBERTA BASE/LARGE: sequence length of 128; key terms: batch, tasks, match, adapter (\"First, we use the same batch size for all tasks and use a sequence length of 128 to match the adapter baselines.\")\n- F3 [E12] regularization, D.4 GPT-3: 2 epochs; batch size of 128 samples; weight decay factor of 0.1; AdamW optimizer (\"For all GPT-3 experiments, we train using AdamW (Loshchilov & Hutter, 2017) for 2 epochs with a batch size of 128 samples and a weight ...\")\n- F4 [E11] implementation, D.3 GPT-2: learning rate schedule for 5 epochs; AdamW optimizer; linear learning rate schedule; key terms: models (\"We train all of our GPT-2 models using AdamW (Loshchilov & Hutter, 2017) with a linear learning rate schedule for 5 epochs.\")\n- F5 [E12] implementation, D.4 GPT-3: sequence length of 384; value 768; value 2048 (\"We use a sequence length of 384 for WikiSQL (Zhong et al., 2017), 768 for MNLI (Williams et al., 2018), and 2048 for SAMSum (Gliwa et al., 2019).\")\nState every required fact whole: its subject and stage, each value with its unit exactly as the evidence gives it, and its key terms, which say what the values mean: the mechanism (how or why), the condition (when, for which setting or split), the comparison (against what) or the formula the fact gives. A sentence that lists a fact's values without its key terms does not state the fact. Cite the fact's evidence id. To stay within the word limit, leave out optional facts, restatements and remarks about what the excerpts do not cover; join two facts in one clause only when each keeps its key terms.\nName every training method a fact lists (optimizer, learning-rate schedule, parallelism) as the evidence names it, in the clause with that stage's settings.",
+   "plan_prompt_off": "FACT PLAN (the supported facts this answer must keep, most important first)\nRequired:\n- F1 [E8] data, C DATASET DETAILS: 600 test examples (\"The E2E dataset consists of roughly 42, 000 training, 4, 600 validation, and 4, 600 test examples from the restaurant domain.\")\n- F2 [E4] implementation, ROBERTA BASE/LARGE: sequence length of 128 (\"First, we use the same batch size for all tasks and use a sequence length of 128 to match the adapter baselines.\")\n- F3 [E12] regularization, D.4 GPT-3: 2 epochs; batch size of 128 samples; weight decay factor of 0.1; AdamW optimizer (\"For all GPT-3 experiments, we train using AdamW (Loshchilov & Hutter, 2017) for 2 epochs with a batch size of 128 samples and a weight ...\")\n- F4 [E11] implementation, D.3 GPT-2: learning rate schedule for 5 epochs; AdamW optimizer; linear learning rate schedule (\"We train all of our GPT-2 models using AdamW (Loshchilov & Hutter, 2017) with a linear learning rate schedule for 5 epochs.\")\n- F5 [E12] implementation, D.4 GPT-3: sequence length of 384 (\"We use a sequence length of 384 for WikiSQL (Zhong et al., 2017), 768 for MNLI (Williams et al., 2018), and 2048 for SAMSum (Gliwa et al., ...\")\nState every required fact with its subject and stage, and each number with its unit exactly as the evidence gives it; cite the fact's evidence id. Leave out restatements and remarks about what the excerpts do not cover.\nThe required facts are a floor, not the whole answer: when they leave words unused, add the optional facts, then answer the rest of the question from the evidence.\nName every training method a fact lists (optimizer, learning-rate schedule, parallelism) as the evidence names it, in the clause with that stage's settings."
+  }
+ ]
+}

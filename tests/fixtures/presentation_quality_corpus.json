@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "audit": "FYP-138, 20 October 2026",
+  "cases": [
+    {
+      "name": "0-standard",
+      "run": "0c5853e1-02f2-4384-978a-5087b49f32e5",
+      "profile": "standard",
+      "version": "d56853ab3400fdc4-20261014T193445Z-c82c6df9",
+      "paper_sha256": "a7297788968f8ad9ed21bcd273110814e4889efbbc99bfea86dca12205797a90",
+      "sha256": {
+        "deck.pptx": "e939abe049ba458dd4d79df162be7dd28b48675af2f1cd9d3cab26b1efdf6aae",
+        "plan.json": "5ee4b49f33b7d4f3f2d148882e454634cbfa24397db7a2435441853a44bc42ac",
+        "evidence.json": "f5a37b6a99700f550b613d3934f20956534254bf0dc0e4535bdaa9e83b96efe2"
+      }
+    },
+    {
+      "name": "1-short",
+      "run": "0c5853e1-02f2-4384-978a-5087b49f32e5",
+      "profile": "short",
+      "version": "d2bd7672f3827e58-20261014T194304Z-76033405",
+      "paper_sha256": "a7297788968f8ad9ed21bcd273110814e4889efbbc99bfea86dca12205797a90",
+      "sha256": {
+        "deck.pptx": "94faa73c545f4246215f13f2dcf30b8fc87b5e8d1bac8bf4bff164aa4fec5ac7",
+        "plan.json": "95d3e909f241042358135a0c7147d5f7544626d460067d6b7a6834717ffba066",
+        "evidence.json": "f5a37b6a99700f550b613d3934f20956534254bf0dc0e4535bdaa9e83b96efe2"
+      }
+    },
+    {
+      "name": "2-short",
+      "run": "af466666-633b-4cb6-ac41-a0e22b68b90c",
+      "profile": "short",
+      "version": "4dd562c5e8f16b56-20261014T194253Z-b186d4ea",
+      "paper_sha256": "a7297788968f8ad9ed21bcd273110814e4889efbbc99bfea86dca12205797a90",
+      "sha256": {
+        "deck.pptx": "3e6d6ad52ff73ac3fa98905528279e71e993e6c54d92a169452702ed52186997",
+        "plan.json": "30efd1ff8f2de018aa9028713755dedd7c0b7523219ba718da95a5cc283049c6",
+        "evidence.json": "90c710ee9fa02cf6ce1737dbc85ef28cce0a298e19e73d13603a997ccb0632f4"
+      }
+    },
+    {
+      "name": "3-standard",
+      "run": "af466666-633b-4cb6-ac41-a0e22b68b90c",
+      "profile": "standard",
+      "version": "4d8dac420ea2a2e5-20261014T193435Z-7453af91",
+      "paper_sha256": "a7297788968f8ad9ed21bcd273110814e4889efbbc99bfea86dca12205797a90",
+      "sha256": {
+        "deck.pptx": "87d074debcdf446a61b07c51a925054fc1b31d0099ea6a6c9647c36df3cd60ed",
+        "plan.json": "4236aa57301164ad1a58c2ce732b1b1930684b6cbd55508daeb07f4d1baf767b",
+        "evidence.json": "90c710ee9fa02cf6ce1737dbc85ef28cce0a298e19e73d13603a997ccb0632f4"
+      }
+    },
+    {
+      "name": "4-short",
+      "run": "547d46ab-8a90-497c-9a9d-c6411ca4c638",
+      "profile": "short",
+      "version": "2a225bf40b343936-20261014T195245Z-a8432d0e",
+      "paper_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+      "sha256": {
+        "deck.pptx": "a364ee876449796eec4be9d562ef4a82ce20ee499e9bcdf85494421ab5ce8407",
+        "plan.json": "446986ca1c5b48f7240cb7ddc1494a8b6ca44a33aa2ec33e6f77f6fdcc60342d",
+        "evidence.json": "27b4924393f3f469ecee7cd7f9d1a7472070c1924f82b704ea70feb6d493bf87"
+      },
+      "source_provenance_note": "The FYP-138 audit recorded imported CLI artifacts with incomplete original execution provenance."
+    },
+    {
+      "name": "5-standard",
+      "run": "547d46ab-8a90-497c-9a9d-c6411ca4c638",
+      "profile": "standard",
+      "version": "b43f9856cfcdc2f3-20261014T195245Z-68c795c8",
+      "paper_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+      "sha256": {
+        "deck.pptx": "0f1945404be4474d11767e69932adad2adb722133fef4796d10c88a6067468e8",
+        "plan.json": "6db9a3bae808be8842b8823c5cbb946ecf1242bd167c15701715277fb786166d",
+        "evidence.json": "27b4924393f3f469ecee7cd7f9d1a7472070c1924f82b704ea70feb6d493bf87"
+      },
+      "source_provenance_note": "The FYP-138 audit recorded imported CLI artifacts with incomplete original execution provenance."
+    },
+    {
+      "name": "6-short",
+      "run": "ce078296-1abf-4c4e-bb6a-c9151eba4690",
+      "profile": "short",
+      "version": "61d4a48597b4cc15-20261014T202534Z-0bde81ad",
+      "paper_sha256": "22183644f460b10e7e798d9e102f83956c6d393530c0989e6d3021e2bd650364",
+      "sha256": {
+        "deck.pptx": "ed153b833273efdca100e972be086507c25776278ab7beaa68cb2a13211c6d0e",
+        "plan.json": "0b44fc433b399775f55fb0877668a93350483d6ddb2d27fe84c43c38dc0f82cc",
+        "evidence.json": "a0d99fe0ed11631d881dee147bdd54efc36c621556cf1fa8e481414bb1bd8a0e"
+      },
+      "source_provenance_note": "The FYP-138 audit recorded imported CLI artifacts with incomplete original execution provenance."
+    },
+    {
+      "name": "7-standard",
+      "run": "ce078296-1abf-4c4e-bb6a-c9151eba4690",
+      "profile": "standard",
+      "version": "1cbb238bb0489fdb-20261014T202535Z-97a846b8",
+      "paper_sha256": "22183644f460b10e7e798d9e102f83956c6d393530c0989e6d3021e2bd650364",
+      "sha256": {
+        "deck.pptx": "b1ce810524fe09e13a7f39a6b5c826f4cc097627cc050780bbbc59faa9a4767c",
+        "plan.json": "689259d0338d83cdee17335de5064f3fda90ff95b4939534c1b8721cc0e8b8bb",
+        "evidence.json": "a0d99fe0ed11631d881dee147bdd54efc36c621556cf1fa8e481414bb1bd8a0e"
+      },
+      "source_provenance_note": "The FYP-138 audit recorded imported CLI artifacts with incomplete original execution provenance."
+    }
+  ]
+}

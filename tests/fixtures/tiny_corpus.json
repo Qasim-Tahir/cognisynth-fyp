@@ -1,0 +1,48 @@
+{
+  "title": "FooNet: Optical Compression for Documents",
+  "stem": "tiny-corpus",
+  "sections": [
+    {"id": "sec_000", "title": "Front Matter", "number": null, "level": 0, "role": "abstract",
+     "path": ["Front Matter"], "parent_id": null, "order": 0},
+    {"id": "sec_001", "title": "1 Introduction", "number": "1", "level": 1, "role": "introduction",
+     "path": ["1 Introduction"], "parent_id": null, "order": 1},
+    {"id": "sec_002", "title": "3 Method", "number": "3", "level": 1, "role": "method",
+     "path": ["3 Method"], "parent_id": null, "order": 2},
+    {"id": "sec_003", "title": "3.1 Encoder", "number": "3.1", "level": 2, "role": "method",
+     "path": ["3 Method", "3.1 Encoder"], "parent_id": "sec_002", "order": 3},
+    {"id": "sec_004", "title": "4 Results", "number": "4", "level": 1, "role": "results",
+     "path": ["4 Results"], "parent_id": null, "order": 4},
+    {"id": "sec_005", "title": "6 Conclusion", "number": "6", "level": 1, "role": "conclusion",
+     "path": ["6 Conclusion"], "parent_id": null, "order": 5}
+  ],
+  "chunks": [
+    {"section_id": "sec_000", "type": "text", "pages": [1],
+     "text": "We present FooNet, an optical compression model that reads documents from images."},
+    {"section_id": "sec_001", "type": "text", "pages": [1],
+     "text": "Long contexts are expensive for language models; compressing text into vision tokens reduces cost."},
+    {"section_id": "sec_003", "type": "text", "pages": [2],
+     "text": "The FooNet encoder chains a SAM-base window-attention block and a CLIP-large global block through a 16x token compressor."},
+    {"section_id": "sec_004", "type": "table", "pages": [3], "table_ref": "#/tables/0",
+     "text": "Table 2: Precision on the Fox benchmark.\nColumns: Model | Vision tokens | Precision\nFooNet — Vision tokens: 100; Precision: 97.3%\nGOT-OCR2.0 — Vision tokens: 256; Precision: 92.1%"},
+    {"section_id": "sec_004", "type": "picture", "pages": [3], "figure_type": "RESULT_CHART",
+     "text": "Figure 3: Precision against compression ratio. [RESULT_CHART] Precision falls from 97% at 10x compression to 60% at 20x."},
+    {"section_id": "sec_005", "type": "text", "pages": [4],
+     "text": "In conclusion, FooNet shows that optical compression keeps 97% precision at ten times fewer tokens."}
+  ],
+  "entities": [
+    {"name": "FooNet", "type": "MODEL", "aliases": ["Foo-Net"]},
+    {"name": "GOT-OCR2.0", "type": "MODEL", "aliases": []},
+    {"name": "Fox", "type": "DATASET", "aliases": []},
+    {"name": "precision", "type": "METRIC", "aliases": []},
+    {"name": "SAM-base", "type": "ARCHITECTURE_COMPONENT", "aliases": []},
+    {"name": "optical compression", "type": "TECHNIQUE", "aliases": []}
+  ],
+  "relations": [
+    {"src": "FooNet", "type": "SCORED_ON", "tgt": "precision", "value": "97.3%", "dataset": "Fox", "setting": "100 vision tokens"},
+    {"src": "FooNet", "type": "SCORED_ON", "tgt": "precision", "value": "96.5%", "dataset": "Fox", "setting": "64 vision tokens"},
+    {"src": "GOT-OCR2.0", "type": "SCORED_ON", "tgt": "precision", "value": "92.1%", "dataset": "Fox", "setting": "256 vision tokens"},
+    {"src": "FooNet", "type": "EVALUATED_ON", "tgt": "Fox", "value": "", "dataset": "", "setting": ""},
+    {"src": "FooNet", "type": "HAS_COMPONENT", "tgt": "SAM-base", "value": "", "dataset": "", "setting": ""},
+    {"src": "FooNet", "type": "USES", "tgt": "optical compression", "value": "", "dataset": "", "setting": ""}
+  ]
+}
